@@ -70,6 +70,7 @@ function CouponCard({
   return (
     <div
       className={`coupon ${selected ? 'on' : ''}`}
+      data-offer={c.id}
       style={{ '--cp': c.colour ?? 'var(--brand)' } as React.CSSProperties}
       onClick={onToggle}
       role="button"
@@ -173,6 +174,18 @@ export function CouponsView({
   const byOffer = useMemo(() => latestByOffer(claims ?? []), [claims]);
   const ct = claimTotals(claims ?? []);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(preselect ? [preselect] : []));
+  // Opened for one offer (pop-up, Ask): bring its card into view and flash it.
+  useEffect(() => {
+    if (!preselect) return;
+    const t = setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`.coupon[data-offer="${CSS.escape(preselect)}"]`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1800);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [preselect]);
   const [basket, setBasketState] = useState<Basket>(loadBasket);
   const [toast, setToast] = useState<string | null>(null);
   const setBasket = (b: Basket) => {

@@ -1,42 +1,90 @@
-import { signedInAs, signOut } from './lib/auth';
-import { Activity, Download, FolderOpen, MessagesSquare, Receipt, TicketPercent, Monitor, Moon, ScanLine, ShieldCheck, SlidersHorizontal, Sun } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CatalogView } from './components/CatalogView';
-import { ScanView, type LibraryStatus } from './components/ScanView';
-import { SettingsView } from './components/SettingsView';
-import { UsageView } from './components/UsageView';
-import { ClaimsAdminView } from './components/ClaimsAdminView';
-import { AskView } from './components/AskView';
-import { CouponsView } from './components/CouponsView';
-import { bestSellerText, dismissPopup, popupOffer, useCoupons, type BestSeller, type Coupon } from './lib/coupons';
-import { OfferPopup } from './components/OfferPopup';
-import { track } from './lib/usage';
-import { trackOpen } from './lib/usage';
-import { enterAdminMode, isAdminUser, leaveAdminMode, readAdminMode } from './lib/admin';
-import { checkForApkUpdate, type UpdateInfo } from './lib/update';
-import { useShoppingList } from './lib/shopping';
-import { applyTheme, loadTheme, NEXT_THEME, type ThemeChoice } from './lib/theme';
-import { Capacitor } from '@capacitor/core';
-import { loadCatalog, loadSales, saveSales, type CatalogState, type StoredSales } from './lib/catalog';
-import { classifySales, normName, parseSales } from './lib/sales';
-import { loadSettings, saveSettings } from './lib/settings';
-import { catalogSource, fetchLibrarySales, libraryChanged, modelsCached, needsSync, prepareModels, syncLibrary } from './lib/sync';
-import { DEFAULT_DETECTOR_URL, type SalesRow, type Settings } from './lib/types';
+import { signedInAs, signOut } from "./lib/auth";
+import {
+  Activity,
+  Download,
+  FolderOpen,
+  MessagesSquare,
+  Receipt,
+  TicketPercent,
+  Monitor,
+  Moon,
+  ScanLine,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CatalogView } from "./components/CatalogView";
+import { ScanView, type LibraryStatus } from "./components/ScanView";
+import { SettingsView } from "./components/SettingsView";
+import { UsageView } from "./components/UsageView";
+import { ClaimsAdminView } from "./components/ClaimsAdminView";
+import { AskView } from "./components/AskView";
+import { CouponsView } from "./components/CouponsView";
+import {
+  bestSellerText,
+  dismissPopup,
+  popupOffer,
+  useCoupons,
+  type BestSeller,
+  type Coupon,
+} from "./lib/coupons";
+import { OfferPopup } from "./components/OfferPopup";
+import { track } from "./lib/usage";
+import { trackOpen } from "./lib/usage";
+import {
+  enterAdminMode,
+  isAdminUser,
+  leaveAdminMode,
+  readAdminMode,
+} from "./lib/admin";
+import { checkForApkUpdate, type UpdateInfo } from "./lib/update";
+import { useShoppingList } from "./lib/shopping";
+import {
+  applyTheme,
+  loadTheme,
+  NEXT_THEME,
+  type ThemeChoice,
+} from "./lib/theme";
+import { Capacitor } from "@capacitor/core";
+import {
+  loadCatalog,
+  loadSales,
+  saveSales,
+  type CatalogState,
+  type StoredSales,
+} from "./lib/catalog";
+import { classifySales, normName, parseSales } from "./lib/sales";
+import { loadSettings, saveSettings } from "./lib/settings";
+import {
+  catalogSource,
+  fetchLibrarySales,
+  libraryChanged,
+  modelsCached,
+  needsSync,
+  prepareModels,
+  syncLibrary,
+} from "./lib/sync";
+import {
+  DEFAULT_DETECTOR_URL,
+  type SalesRow,
+  type Settings,
+} from "./lib/types";
 
-type Tab = 'scan' | 'catalog' | 'claims' | 'ask' | 'usage' | 'settings';
+type Tab = "scan" | "catalog" | "claims" | "ask" | "usage" | "settings";
 
 const TABS = [
-  { id: 'scan', label: 'Scan', Icon: ScanLine },
-  { id: 'catalog', label: 'Catalogue', Icon: FolderOpen },
-  { id: 'claims', label: 'Claims', Icon: Receipt },
-  { id: 'ask', label: 'Ask', Icon: MessagesSquare },
-  { id: 'usage', label: 'Usage', Icon: Activity },
-  { id: 'settings', label: 'Settings', Icon: SlidersHorizontal },
+  { id: "scan", label: "Scan", Icon: ScanLine },
+  { id: "catalog", label: "Catalogue", Icon: FolderOpen },
+  { id: "claims", label: "Claims", Icon: Receipt },
+  { id: "ask", label: "Ask", Icon: MessagesSquare },
+  { id: "usage", label: "Usage", Icon: Activity },
+  { id: "settings", label: "Settings", Icon: SlidersHorizontal },
 ] as const;
 
 export default function App() {
   const [admin, setAdmin] = useState(readAdminMode);
-  const [tab, setTab] = useState<Tab>('scan');
+  const [tab, setTab] = useState<Tab>("scan");
   const [settings, setSettingsState] = useState<Settings>(loadSettings);
   const offers = useCoupons(catalogSource(settings));
   const coupons = offers.coupons;
@@ -49,7 +97,11 @@ export default function App() {
   }, [coupons]);
   const [catalog, setCatalog] = useState<CatalogState | null>(null);
   const [sales, setSalesState] = useState<StoredSales | null>(null);
-  const [library, setLibrary] = useState<LibraryStatus>({ state: 'loading', msg: 'Loading product library', frac: 0 });
+  const [library, setLibrary] = useState<LibraryStatus>({
+    state: "loading",
+    msg: "Loading product library",
+    frac: 0,
+  });
   const syncing = useRef(false);
   const list = useShoppingList();
   const [theme, setTheme] = useState<ThemeChoice>(loadTheme);
@@ -71,11 +123,11 @@ export default function App() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let remove: (() => void) | undefined;
-    import('@capacitor/app').then(({ App: CapApp }) =>
-      CapApp.addListener('backButton', () => {
+    import("@capacitor/app").then(({ App: CapApp }) =>
+      CapApp.addListener("backButton", () => {
         if (popupRef.current) setPopup(null);
         else if (couponsRef.current) setCouponsOpen(false);
-        else if (tabRef.current !== 'scan') setTab('scan');
+        else if (tabRef.current !== "scan") setTab("scan");
         else if (!scanBack.current?.()) CapApp.exitApp();
       }).then((h) => (remove = () => h.remove())),
     );
@@ -91,17 +143,25 @@ export default function App() {
     // comes back to the screen (at most every 10 minutes), not only on a cold start.
     let last = Date.now();
     const recheck = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - last < 10 * 60e3) return;
+      if (
+        document.visibilityState !== "visible" ||
+        Date.now() - last < 10 * 60e3
+      )
+        return;
       last = Date.now();
       checkForApkUpdate().then(setUpdate);
       trackOpen();
     };
-    document.addEventListener('visibilitychange', recheck);
+    document.addEventListener("visibilitychange", recheck);
     let remove: (() => void) | undefined;
     if (Capacitor.isNativePlatform())
-      import('@capacitor/app').then(({ App: CapApp }) => CapApp.addListener('resume', recheck).then((h) => (remove = () => h.remove())));
+      import("@capacitor/app").then(({ App: CapApp }) =>
+        CapApp.addListener("resume", recheck).then(
+          (h) => (remove = () => h.remove()),
+        ),
+      );
     return () => {
-      document.removeEventListener('visibilitychange', recheck);
+      document.removeEventListener("visibilitychange", recheck);
       remove?.();
     };
   }, []);
@@ -135,39 +195,57 @@ export default function App() {
       if (current) setCatalog(current);
       const storedSales = await loadSalesSafe();
       if (storedSales) setSalesState(storedSales);
-      let need = force ? 'full' : needsSync(current, s);
-      if (!need && current && (await libraryChanged(current, s))) need = 'refresh';
+      let need = force ? "full" : needsSync(current, s);
+      if (!need && current && (await libraryChanged(current, s)))
+        need = "refresh";
       // Keep the sales ranking current even when the photos haven't changed.
-      if (!need && storedSales?.source !== 'manual') {
+      if (!need && storedSales?.source !== "manual") {
         const latest = await fetchLibrarySales(s);
-        if (latest && latest !== storedSales?.text) setSales({ text: latest, source: 'library' });
+        if (latest && latest !== storedSales?.text)
+          setSales({ text: latest, source: "library" });
       }
       if (!need) {
-        setLibrary({ state: 'ready' });
+        setLibrary({ state: "ready" });
         syncing.current = false;
         warmUp(s);
         return;
       }
-      setLibrary({ state: 'loading', msg: 'Preparing product library', frac: 0 });
+      setLibrary({
+        state: "loading",
+        msg: "Preparing product library",
+        frac: 0,
+      });
       try {
-        const res = await syncLibrary(s, (msg, frac) => setLibrary({ state: 'loading', msg, frac }));
+        const res = await syncLibrary(s, (msg, frac) =>
+          setLibrary({ state: "loading", msg, frac }),
+        );
         setCatalog(res.catalog);
         // Sales from the library unless the admin uploaded a manual override.
-        if (res.salesCsv && storedSales?.source !== 'manual') setSales({ text: res.salesCsv, source: 'library' });
+        if (res.salesCsv && storedSales?.source !== "manual")
+          setSales({ text: res.salesCsv, source: "library" });
         // A detector published with the catalogue replaces the default one.
-        if (res.detectorUrl && (!s.detectorUrl || s.detectorUrl === DEFAULT_DETECTOR_URL) && res.detectorUrl !== s.detectorUrl) {
+        if (
+          res.detectorUrl &&
+          (!s.detectorUrl || s.detectorUrl === DEFAULT_DETECTOR_URL) &&
+          res.detectorUrl !== s.detectorUrl
+        ) {
           setSettings({ ...s, detectorUrl: res.detectorUrl });
         }
         // First run: fetch the models now (with progress) rather than on the first scan.
         if (!(await modelsCached(s).catch(() => true))) {
-          await prepareModels(s, (msg, frac) => setLibrary({ state: 'loading', msg, frac })).catch((e) => console.warn(e));
+          await prepareModels(s, (msg, frac) =>
+            setLibrary({ state: "loading", msg, frac }),
+          ).catch((e) => console.warn(e));
         }
-        setLibrary({ state: 'ready' });
+        setLibrary({ state: "ready" });
         warmUp(s);
       } catch (e) {
-        console.error('Library sync failed', e);
+        console.error("Library sync failed", e);
         // Keep working with the cached library if there is one (e.g. offline in-store).
-        setLibrary({ state: current ? 'ready' : 'error', msg: (e as Error).message });
+        setLibrary({
+          state: current ? "ready" : "error",
+          msg: (e as Error).message,
+        });
       } finally {
         syncing.current = false;
       }
@@ -181,13 +259,16 @@ export default function App() {
     // Re-check the library when the app returns to the foreground (at most every 30 min).
     let last = Date.now();
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && Date.now() - last > 30 * 60 * 1000) {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - last > 30 * 60 * 1000
+      ) {
         last = Date.now();
         sync();
       }
     };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -203,23 +284,38 @@ export default function App() {
       return [];
     }
   }, [sales]);
-  const salesMap = useMemo(() => (salesRows.length ? classifySales(salesRows, settings) : null), [salesRows, settings]);
+  const salesMap = useMemo(
+    () => (salesRows.length ? classifySales(salesRows, settings) : null),
+    [salesRows, settings],
+  );
   /** Offer product's place in the sales ranking (the offer's own sample figure if it isn't ranked). */
   const bestSellerOf = (c: Coupon): BestSeller | undefined => {
     const info = salesMap?.get(normName(c.product));
-    return info ? { rank: info.categoryRank, category: info.category } : c.bestSeller;
+    return info
+      ? { rank: info.categoryRank, category: info.category }
+      : c.bestSeller;
   };
 
   return (
-    <div className={`app ${admin ? 'is-admin' : ''}`}>
+    <div className={`app ${admin ? "is-admin" : ""}`}>
       <header className="topbar">
         <div className="brand" onClick={onLogoTap}>
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
+          <img
+            src={`${import.meta.env.BASE_URL}icon.svg`}
+            alt=""
+            width={32}
+            height={32}
+          />
           <span>ShelfScan</span>
         </div>
         <div className="topbar-actions">
           {coupons.length > 0 && (
-            <button className="coupon-btn" onClick={() => setCouponsOpen(true)} aria-label={`Offers: ${coupons.length} coupons`} title="Offers & coupons">
+            <button
+              className="coupon-btn"
+              onClick={() => setCouponsOpen(true)}
+              aria-label={`Offers: ${coupons.length} coupons`}
+              title="Offers & coupons"
+            >
               <TicketPercent size={20} />
               <span className="coupon-badge">{coupons.length}</span>
             </button>
@@ -230,8 +326,14 @@ export default function App() {
             aria-label={`Theme: ${theme}. Tap to change`}
             title="Light / dark mode"
           >
-            {theme === 'light' ? <Sun size={15} /> : theme === 'dark' ? <Moon size={15} /> : <Monitor size={15} />}
-            {theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'Auto'}
+            {theme === "light" ? (
+              <Sun size={15} />
+            ) : theme === "dark" ? (
+              <Moon size={15} />
+            ) : (
+              <Monitor size={15} />
+            )}
+            {theme === "light" ? "Light" : theme === "dark" ? "Dark" : "Auto"}
           </button>
           {admin ? (
             <button
@@ -239,7 +341,7 @@ export default function App() {
               onClick={() => {
                 leaveAdminMode();
                 setAdmin(false);
-                setTab('scan');
+                setTab("scan");
               }}
               title="Leave admin mode"
             >
@@ -256,7 +358,7 @@ export default function App() {
             >
               <ShieldCheck size={14} /> Admin
             </button>
-          ) : library.state === 'error' ? (
+          ) : library.state === "error" ? (
             <span className="status-pill">
               <span className="status-dot" /> Offline
             </span>
@@ -268,14 +370,29 @@ export default function App() {
           <span>
             <b>New version available</b> (build {update.build})
           </span>
-          <button className="btn primary" onClick={() => (window.location.href = update.url)}>
+          <button
+            className="btn primary"
+            onClick={() => (window.location.href = update.url)}
+          >
             <Download size={16} /> Download
           </button>
         </div>
       )}
       <main>
-        {tab === 'scan' && <ScanView settings={settings} catalog={catalog} setCatalog={setCatalog} sales={salesMap} library={library} list={list} backRef={scanBack} coupons={coupons} onOpenOffers={() => setCouponsOpen(true)} />}
-        {admin && tab === 'catalog' && (
+        {tab === "scan" && (
+          <ScanView
+            settings={settings}
+            catalog={catalog}
+            setCatalog={setCatalog}
+            sales={salesMap}
+            library={library}
+            list={list}
+            backRef={scanBack}
+            coupons={coupons}
+            onOpenOffers={() => setCouponsOpen(true)}
+          />
+        )}
+        {admin && tab === "catalog" && (
           <CatalogView
             settings={settings}
             setSettings={setSettings}
@@ -288,10 +405,23 @@ export default function App() {
             onSync={(s) => sync(true, s)}
           />
         )}
-        {admin && tab === 'claims' && <ClaimsAdminView />}
-        {admin && tab === 'ask' && <AskView libraryBase={catalogSource(settings)} offers={coupons} />}
-        {admin && tab === 'usage' && <UsageView />}
-        {admin && tab === 'settings' && (
+        {admin && tab === "claims" && <ClaimsAdminView />}
+        {admin && tab === "ask" && (
+          <AskView
+            libraryBase={catalogSource(settings)}
+            offers={coupons}
+            onOpenOffer={(id) => {
+              track(
+                "offer_popup",
+                `${coupons.find((c) => c.id === id)?.brand ?? id} · opened from Ask`,
+              );
+              setPreselect(id);
+              setCouponsOpen(true);
+            }}
+          />
+        )}
+        {admin && tab === "usage" && <UsageView />}
+        {admin && tab === "settings" && (
           <SettingsView
             settings={settings}
             setSettings={(s) => {
@@ -301,29 +431,36 @@ export default function App() {
             }}
           />
         )}
-        {library.state === 'error' && !catalog && tab === 'scan' && (
+        {library.state === "error" && !catalog && tab === "scan" && (
           <div className="notice warn" style={{ marginTop: 14 }}>
-            The product library couldn't be downloaded ({library.msg}). Check your connection and{' '}
+            The product library couldn't be downloaded ({library.msg}). Check
+            your connection and{" "}
             <button className="btn ghost" onClick={() => location.reload()}>
               try again
             </button>
           </div>
         )}
       </main>
-      {tab === 'scan' && (
+      {tab === "scan" && (
         <button
           className="btn ghost signout"
           onClick={() => {
-            if (confirm('Sign out of ShelfScan on this device?')) {
+            if (confirm("Sign out of ShelfScan on this device?")) {
               signOut();
               location.reload();
             }
           }}
         >
-          Signed in as {signedInAs() ?? 'tester'} · Sign out
+          Signed in as {signedInAs() ?? "tester"} · Sign out
         </button>
       )}
-      {tab === 'scan' && <p className="app-version">{__BUILD_NUMBER__ ? `ShelfScan build ${__BUILD_NUMBER__}` : `ShelfScan web · updated ${new Date(__BUILT_AT__).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}</p>}
+      {tab === "scan" && (
+        <p className="app-version">
+          {__BUILD_NUMBER__
+            ? `ShelfScan build ${__BUILD_NUMBER__}`
+            : `ShelfScan web · updated ${new Date(__BUILT_AT__).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
+        </p>
+      )}
       {couponsOpen && (
         <CouponsView
           coupons={coupons}
@@ -346,11 +483,14 @@ export default function App() {
           best={bestSellerText(bestSellerOf(popup))}
           onClose={() => {
             dismissPopup(popup.id);
-            track('offer_popup', `${popup.brand} ${popup.offer} · closed`);
+            track("offer_popup", `${popup.brand} ${popup.offer} · closed`);
             setPopup(null);
           }}
           onGo={() => {
-            track('offer_popup', `${popup.brand} ${popup.offer} · went to offers`);
+            track(
+              "offer_popup",
+              `${popup.brand} ${popup.offer} · went to offers`,
+            );
             setPreselect(popup.id);
             setCouponsOpen(true);
             setPopup(null);
@@ -360,7 +500,12 @@ export default function App() {
       {admin && (
         <nav className="tabbar" aria-label="Main">
           {TABS.map(({ id, label, Icon }) => (
-            <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}>
+            <button
+              key={id}
+              className={tab === id ? "active" : ""}
+              onClick={() => setTab(id)}
+              aria-current={tab === id ? "page" : undefined}
+            >
               <Icon size={20} strokeWidth={tab === id ? 2.4 : 2} />
               <span>{label}</span>
             </button>

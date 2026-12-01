@@ -3600,3 +3600,45 @@ h3,
   margin-top: 14px;
   text-align: center;
 }
+
+.ask-bar.has-offer,
+.ask-product.has-offer {
+  cursor: pointer;
+}
+.ask-bar.has-offer .ask-bar-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.ask-bar-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-bar-label .ask-tag.offer {
+  font-size: 0.64rem;
+  padding: 1px 6px;
+}
+.ask-product.has-offer {
+  grid-template-columns: 60px 1fr auto 16px;
+}
+.ask-go {
+  color: var(--green);
+}
+.ask-product.has-offer:active,
+.ask-bar.has-offer:active {
+  opacity: 0.6;
+}
+.coupon.flash {
+  animation: coupon-flash 1.6s ease;
+}
+@keyframes coupon-flash {
+  0%, 60% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp) 55%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
