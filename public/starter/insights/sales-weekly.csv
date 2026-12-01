@@ -1,0 +1,67 @@
+week,product,brand,category,subcategory,npd_launch,units,value,image
+2026-11-17,Red Bull Energy Drink 250ml,Red Bull,Soft drinks,Energy,,4553,6601.85,img/Red-Bull-Energy-Drink-250ml.jpg
+2026-11-24,Red Bull Energy Drink 250ml,Red Bull,Soft drinks,Energy,,4550,6597.5,img/Red-Bull-Energy-Drink-250ml.jpg
+2026-11-17,Red Bull Sugarfree 250ml,Red Bull,Soft drinks,Energy,,2002,2902.9,img/Red-Bull-Sugarfree-250ml.jpg
+2026-11-24,Red Bull Sugarfree 250ml,Red Bull,Soft drinks,Energy,,2100,3045.0,img/Red-Bull-Sugarfree-250ml.jpg
+2026-11-17,Red Bull Winter Edition Pistachio & Berries 250ml,Red Bull,Soft drinks,Energy,2026-11-09,584,846.8,img/Red-Bull-Winter-Edtion-Pistachio-Berries-250ml.jpg
+2026-11-24,Red Bull Winter Edition Pistachio & Berries 250ml,Red Bull,Soft drinks,Energy,2026-11-09,810,1174.5,img/Red-Bull-Winter-Edtion-Pistachio-Berries-250ml.jpg
+2026-11-17,Monster Energy Original 500ml,Monster,Soft drinks,Energy,,3112,4512.4,img/Monster-Energy-Original-500ml.jpg
+2026-11-24,Monster Energy Original 500ml,Monster,Soft drinks,Energy,,2950,4277.5,img/Monster-Energy-Original-500ml.jpg
+2026-11-17,Monster Mango Loco 500ml,Monster,Soft drinks,Energy,,1984,2876.8,img/Monster-Mango-Loco-500ml.jpg
+2026-11-24,Monster Mango Loco 500ml,Monster,Soft drinks,Energy,,1880,2726.0,img/Monster-Mango-Loco-500ml.jpg
+2026-11-17,Monster Juiced Ripper 500ml,Monster,Soft drinks,Energy,2026-11-16,307,445.15,img/Monster-Ripper-500ml.jpg
+2026-11-24,Monster Juiced Ripper 500ml,Monster,Soft drinks,Energy,2026-11-16,480,696.0,img/Monster-Ripper-500ml.jpg
+2026-11-17,Monster Lando Norris Zero Sugar 500ml,Monster,Soft drinks,Energy,2026-10-12,649,941.05,img/Monster-Lando-Norris-Zero-Sugar-500ml.jpg
+2026-11-24,Monster Lando Norris Zero Sugar 500ml,Monster,Soft drinks,Energy,2026-10-12,640,928.0,img/Monster-Lando-Norris-Zero-Sugar-500ml.jpg
+2026-11-17,Celsius Strawberry Watermelon 355ml,Celsius,Soft drinks,Energy,2026-10-19,443,642.35,img/Celsius-Live-Fit-Strawberry-Watermelon-Sparkling-Nas-355ml-Can.jpg
+2026-11-24,Celsius Strawberry Watermelon 355ml,Celsius,Soft drinks,Energy,2026-10-19,430,623.5,img/Celsius-Live-Fit-Strawberry-Watermelon-Sparkling-Nas-355ml-Can.jpg
+2026-11-17,Boost Energy Original 250ml,Boost,Soft drinks,Energy,,1505,2182.25,img/Boost-Energy-Original-250ml.jpg
+2026-11-24,Boost Energy Original 250ml,Boost,Soft drinks,Energy,,1520,2204.0,img/Boost-Energy-Original-250ml.jpg
+2026-11-17,Lucozade Energy Original 380ml,Lucozade,Soft drinks,Energy,,1307,1895.15,img/Lucozade-Energy-Original-380ml.jpg
+2026-11-24,Lucozade Energy Original 380ml,Lucozade,Soft drinks,Energy,,1340,1943.0,img/Lucozade-Energy-Original-380ml.jpg
+2026-11-17,Coca-Cola Original Taste 500ml,Coca-Cola,Soft drinks,Cola,,3693,4985.55,img/Coca-Cola-Original-Taste-500ml.jpg
+2026-11-24,Coca-Cola Original Taste 500ml,Coca-Cola,Soft drinks,Cola,,4050,5467.5,img/Coca-Cola-Original-Taste-500ml.jpg
+2026-11-17,Coca-Cola Zero Sugar 500ml,Coca-Cola,Soft drinks,Cola,,2712,3661.2,img/Coca-Cola-Zero-Sugar-500ml.jpg
+2026-11-24,Coca-Cola Zero Sugar 500ml,Coca-Cola,Soft drinks,Cola,,2900,3915.0,img/Coca-Cola-Zero-Sugar-500ml.jpg
+2026-11-17,Diet Coke 500ml,Coca-Cola,Soft drinks,Cola,,2666,3599.1,img/Diet-Coke-500ml.jpg
+2026-11-24,Diet Coke 500ml,Coca-Cola,Soft drinks,Cola,,2600,3510.0,img/Diet-Coke-500ml.jpg
+2026-11-17,Pepsi Max 500ml,Pepsi,Soft drinks,Cola,,1802,2432.7,img/Pepsi-Max-500ml.jpg
+2026-11-24,Pepsi Max 500ml,Pepsi,Soft drinks,Cola,,1750,2362.5,img/Pepsi-Max-500ml.jpg
+2026-11-17,Pepsi Max Tropical 500ml,Pepsi,Soft drinks,Cola,2026-10-26,690,931.5,img/Pepsi-Max-Tropical-500ml.jpg
+2026-11-24,Pepsi Max Tropical 500ml,Pepsi,Soft drinks,Cola,2026-10-26,770,1039.5,img/Pepsi-Max-Tropical-500ml.jpg
+2026-11-17,Dr Pepper 500ml,Dr Pepper,Soft drinks,Cola,,1169,1578.15,img/Dr-Pepper-500ml.jpg
+2026-11-24,Dr Pepper 500ml,Dr Pepper,Soft drinks,Cola,,1210,1633.5,img/Dr-Pepper-500ml.jpg
+2026-11-17,Fanta Orange 500ml,Fanta,Soft drinks,Flavoured,,1598,1997.5,img/Fanta-Orange-500ml.jpg
+2026-11-24,Fanta Orange 500ml,Fanta,Soft drinks,Flavoured,,1480,1850.0,img/Fanta-Orange-500ml.jpg
+2026-11-17,Fanta Fruit Twist 500ml,Fanta,Soft drinks,Flavoured,,1000,1250.0,img/Fanta-Fruit-Twist-500ml.jpg
+2026-11-24,Fanta Fruit Twist 500ml,Fanta,Soft drinks,Flavoured,,960,1200.0,img/Fanta-Fruit-Twist-500ml.jpg
+2026-11-17,Irn-Bru 500ml,Irn-Bru,Soft drinks,Flavoured,,1108,1385.0,img/Irn-Bru-500ml.jpg
+2026-11-24,Irn-Bru 500ml,Irn-Bru,Soft drinks,Flavoured,,1150,1437.5,img/Irn-Bru-500ml.jpg
+2026-11-17,Vimto No Added Sugar 500ml,Vimto,Soft drinks,Flavoured,,653,816.25,img/Vimto-No-Added-Sugar-500ml.jpg
+2026-11-24,Vimto No Added Sugar 500ml,Vimto,Soft drinks,Flavoured,,640,800.0,img/Vimto-No-Added-Sugar-500ml.jpg
+2026-11-17,Milkis Strawberry 250ml,Milkis,Soft drinks,Flavoured,2026-11-02,267,333.75,img/Milkis-Strawberry-250ml.jpg
+2026-11-24,Milkis Strawberry 250ml,Milkis,Soft drinks,Flavoured,2026-11-02,270,337.5,img/Milkis-Strawberry-250ml.jpg
+2026-11-17,Oasis Citrus Punch 500ml,Oasis,Soft drinks,Flavoured,,853,1066.25,img/Oasis-Citrus-Punch-500ml.jpg
+2026-11-24,Oasis Citrus Punch 500ml,Oasis,Soft drinks,Flavoured,,890,1112.5,img/Oasis-Citrus-Punch-500ml.jpg
+2026-11-17,Volvic Natural Mineral Water 1.5L,Volvic,Soft drinks,Water,,1246,1308.3,img/Volvic-Natural-Mineral-Water-1-5L.jpg
+2026-11-24,Volvic Natural Mineral Water 1.5L,Volvic,Soft drinks,Water,,1210,1270.5,img/Volvic-Natural-Mineral-Water-1-5L.jpg
+2026-11-17,Smartwater 600ml,Smartwater,Soft drinks,Water,,761,799.05,img/Smartwater-Smart-Water-600ml.jpg
+2026-11-24,Smartwater 600ml,Smartwater,Soft drinks,Water,,760,798.0,img/Smartwater-Smart-Water-600ml.jpg
+2026-11-17,Lucozade Sport Orange 500ml,Lucozade,Soft drinks,Sports,,970,1261.0,img/Lucozade-Sport-Orange-500ml.jpg
+2026-11-24,Lucozade Sport Orange 500ml,Lucozade,Soft drinks,Sports,,1020,1326.0,img/Lucozade-Sport-Orange-500ml.jpg
+2026-11-17,Walkers Cheese & Onion 45g,Walkers,Crisps,Grab bags,,2605,2865.5,img/Walkers-Cheese-Onion-45g.jpg
+2026-11-24,Walkers Cheese & Onion 45g,Walkers,Crisps,Grab bags,,2850,3135.0,img/Walkers-Cheese-Onion-45g.jpg
+2026-11-17,Doritos Cool Original Grab Bag 44g,Doritos,Crisps,Grab bags,,1659,1824.9,img/Doritos-Cool-Original-Grab-Bag-44g.jpg
+2026-11-24,Doritos Cool Original Grab Bag 44g,Doritos,Crisps,Grab bags,,1640,1804.0,img/Doritos-Cool-Original-Grab-Bag-44g.jpg
+2026-11-17,McCoy's Cheese & Onion 45g,McCoy's,Crisps,Grab bags,,1019,1120.9,img/Mccoys-Cheese-Onion-45g.jpg
+2026-11-24,McCoy's Cheese & Onion 45g,McCoy's,Crisps,Grab bags,,980,1078.0,img/Mccoys-Cheese-Onion-45g.jpg
+2026-11-17,Pringles Original 200g,Pringles,Crisps,Sharing,,1193,2982.5,img/Pringles-Original-200g.jpg
+2026-11-24,Pringles Original 200g,Pringles,Crisps,Sharing,,1120,2800.0,img/Pringles-Original-200g.jpg
+2026-11-17,Kettle Chips Sea Salt & Black Pepper 130g,Kettle,Crisps,Sharing,,498,1245.0,img/Kettle-Chips-Sea-Salt-Crushed-Black-Peppercorns-130g.jpg
+2026-11-24,Kettle Chips Sea Salt & Black Pepper 130g,Kettle,Crisps,Sharing,,520,1300.0,img/Kettle-Chips-Sea-Salt-Crushed-Black-Peppercorns-130g.jpg
+2026-11-17,Cadbury Dairy Milk 45g,Cadbury,Confectionery,Chocolate,,2429,2429.0,img/Cadbury-Dairy-Milk-45g.jpg
+2026-11-24,Cadbury Dairy Milk 45g,Cadbury,Confectionery,Chocolate,,2600,2600.0,img/Cadbury-Dairy-Milk-45g.jpg
+2026-11-17,Cadbury Twirl 43g,Cadbury,Confectionery,Chocolate,,1258,1258.0,img/Cadbury-Twirl-43g.jpg
+2026-11-24,Cadbury Twirl 43g,Cadbury,Confectionery,Chocolate,,1300,1300.0,img/Cadbury-Twirl-43g.jpg
+2026-11-17,Haribo Starmix 140g,Haribo,Confectionery,Sweets,,1026,1641.6,img/Haribo-Starmix-140g.jpg
+2026-11-24,Haribo Starmix 140g,Haribo,Confectionery,Sweets,,1050,1680.0,img/Haribo-Starmix-140g.jpg

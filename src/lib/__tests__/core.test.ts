@@ -405,3 +405,30 @@ describe('published library', () => {
     }
   });
 });
+
+import { answer, parseSales as parseSalesExtract } from '../insights';
+
+describe('ask shelfscan (sample reports)', () => {
+  const csv = [
+    'week,product,brand,category,subcategory,npd_launch,units,value,image',
+    '2026-11-17,Red Bull 250ml,Red Bull,Soft drinks,Energy,,100,1,',
+    '2026-11-24,Red Bull 250ml,Red Bull,Soft drinks,Energy,,110,1,',
+    '2026-11-17,New Can,Monster,Soft drinks,Energy,2026-11-09,10,1,img/x.jpg',
+    '2026-11-24,New Can,Monster,Soft drinks,Energy,2026-11-09,30,1,img/x.jpg',
+    '2026-11-17,Crisp,Walkers,Crisps,Grab bags,,50,1,',
+    '2026-11-24,Crisp,Walkers,Crisps,Grab bags,,40,1,',
+  ].join('\n');
+  const d = parseSalesExtract(csv, 'https://x/insights/');
+  it('works out top sellers, NPD and fallers exactly from the data', () => {
+    const top = answer('What are the top sellers this week?', d).blocks[0];
+    expect(top.type === 'bars' && top.items.map((i) => [i.label, i.value])).toEqual([
+      ['Red Bull 250ml', 110],
+      ['Crisp', 40],
+      ['New Can', 30],
+    ]);
+    const npd = answer('What are the best NPD lines?', d).blocks[0];
+    expect(npd.type === 'products' && npd.items.map((i) => [i.product, i.npdWeek, i.imageUrl])).toEqual([['New Can', 3, 'https://x/insights/img/x.jpg']]);
+    const down = answer("What's slowing down in crisps?", d).blocks[0];
+    expect(down.type === 'bars' && down.items[0].change).toBeCloseTo(-0.2);
+  });
+});
