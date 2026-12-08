@@ -91,7 +91,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
     const d = rankings.data;
     if (!d) return { top: [], npd: [] };
     const imgs = (rs: { imageUrl?: string }[]) => rs.map((r) => r.imageUrl).filter((u): u is string => !!u);
-    return { top: imgs(topSellers(d, d.categories[0] ?? '', 'ytd', 3)), npd: imgs(topNpd(d, '', 'rate', 3)) };
+    return { top: imgs(topSellers(d, d.categories[0] ?? '', 'ytd', 'rate', 3)), npd: imgs(topNpd(d, '', 'rate', 3)) };
   }, [rankings.data]);
   const [toolInfo, setToolInfo] = useState({ media: 0, mediaNew: 0, scans: 0 });
   const listOpen = list.items.filter((i) => !i.done).length;
@@ -654,7 +654,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                 <Trophy size={20} />
               </span>
               <b>{t('Top sellers')}</b>
-              <small>{t('Top 20 by category · year to date')}</small>
+              <small>{t('Top 20 by category · rate of sale')}</small>
               {sellThumbs.top.length > 0 && (
                 <span className="sell-thumbs">
                   {sellThumbs.top.map((u) => (
@@ -756,6 +756,8 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
               initial={tool}
               offers={coupons}
               onOpenOffer={(id) => onOpenOffer?.(id)}
+              list={list}
+              onOpenList={() => setTool('list')}
               onClose={closeTool}
             />
           )}

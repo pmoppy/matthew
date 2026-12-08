@@ -165,10 +165,13 @@ export function basketTotals(lines: BasketLine[]) {
  * the rep has tapped Close on it.
  */
 export const POPUP_EVERY_TIME = true;
+/** Switched off: no offer pop-up when the app opens. Set to true to bring it back. */
+export const OPENING_POPUP = false;
 const DISMISSED = 'shelfscan.popupDismissed';
 
 /** The offer for the opening pop-up, or null if there is none (or it was closed before). */
 export function popupOffer(coupons: Coupon[]): Coupon | null {
+  if (!OPENING_POPUP) return null;
   if (POPUP_EVERY_TIME) return randomOffer(coupons);
   const c = coupons.find((x) => x.popup) ?? coupons.find((x) => x.featured) ?? null;
   if (!c) return null;

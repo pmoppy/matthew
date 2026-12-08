@@ -1,8 +1,9 @@
-import { ArrowLeft, ChevronDown, ChevronRight, Loader2, Package, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
 import { date, num, offerText, t, tn } from '../lib/i18n';
 import { loadRankings, NPD_WEEKS, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
+import type { ShoppingList } from '../lib/shopping';
 import { LanguageButton } from './LanguagePicker';
 
 export type RankMode = 'top' | 'npd';
@@ -48,12 +49,17 @@ export function RankingsView({
   initial,
   offers,
   onOpenOffer,
+  list,
+  onOpenList,
   onClose,
 }: {
   libraryBase: string;
   initial: RankMode;
   offers: Coupon[];
   onOpenOffer: (id: string) => void;
+  /** The shared shopping list: products can be added from the rankings, then shared from the list. */
+  list: ShoppingList;
+  onOpenList: () => void;
   onClose: () => void;
 }) {
   const { data, error } = useRankings(libraryBase);
@@ -70,7 +76,7 @@ export function RankingsView({
 
   const rows = useMemo(() => {
     if (!data) return [];
-    return mode === 'top' ? topSellers(data, cat, period) : topNpd(data, cat, sort);
+    return mode === 'top' ? topSellers(data, cat, period, sort) : topNpd(data, cat, sort);
   }, [data, mode, cat, period, sort]);
 
   const to = data?.weekEnding ? new Date(`${data.weekEnding}T12:00:00`) : null;
@@ -110,17 +116,13 @@ export function RankingsView({
           ) : (
             <span className="rk-select static">{t('Launched in the last {n} weeks', { n: NPD_WEEKS })}</span>
           )}
-          {mode === 'npd' ? (
-            <label className="rk-select plain">
-              <select value={sort} onChange={(e) => setSort(e.target.value as NpdSort)} aria-label={t('Rank by')}>
-                <option value="rate">{t('Rate of sale')}</option>
-                <option value="total">{t('Total sales')}</option>
-              </select>
-              <ChevronDown size={14} />
-            </label>
-          ) : (
-            period === 'ytd' && cat && <span className="rk-note">{t('vs last month')}</span>
-          )}
+          <label className="rk-select plain">
+            <select value={sort} onChange={(e) => setSort(e.target.value as NpdSort)} aria-label={t('Rank by')}>
+              <option value="rate">{t('Rate of sale')}</option>
+              <option value="total">{t('Total sales')}</option>
+            </select>
+            <ChevronDown size={14} />
+          </label>
         </div>
 
         <div className="rk-chips">
@@ -141,6 +143,19 @@ export function RankingsView({
         )}
         {error && <div className="notice error">{t("Couldn't load the rankings. Check your connection and try again.")}</div>}
         {data && !rows.length && <p className="muted rk-wait">{mode === 'npd' ? t('No new lines here right now.') : t('No sales here yet.')}</p>}
+
+        {rows.length > 0 && (
+          <button
+            className="btn ghost rk-addall"
+            disabled={rows.slice(0, 10).every((r) => list.has(r.product))}
+            onClick={() => list.add(rows.slice(0, 10).map((r) => ({ name: r.product, category: r.category, rank: r.rank })))}
+          >
+            <ListPlus size={17} />
+            {rows.slice(0, 10).every((r) => list.has(r.product))
+              ? t('All on your shopping list')
+              : t('Add top {n} to shopping list', { n: Math.min(10, rows.length) })}
+          </button>
+        )}
 
         {rows.length > 0 && (
           <ol className="rk-list">
@@ -165,11 +180,11 @@ export function RankingsView({
                     </span>
                   </span>
                   <span className="rk-val">
-                    {mode === 'npd' && sort === 'rate' ? (
+                    {sort === 'rate' ? (
                       <>
                         <b>{num(r.rate ?? 0, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</b>
                         <small>{t('per store / week')}</small>
-                        <Trend c={r.trend} />
+                        {mode === 'npd' && <Trend c={r.trend} />}
                       </>
                     ) : (
                       <>
@@ -179,6 +194,16 @@ export function RankingsView({
                       </>
                     )}
                   </span>
+                  <button
+                    className={`rk-add ${list.has(r.product) ? 'added' : ''}`}
+                    onClick={() =>
+                      list.has(r.product) ? list.remove(r.product) : list.add([{ name: r.product, category: r.category, rank: r.rank }])
+                    }
+                    aria-label={list.has(r.product) ? t('Remove from shopping list') : t('Add to shopping list')}
+                    title={list.has(r.product) ? t('Remove from shopping list') : t('Add to shopping list')}
+                  >
+                    {list.has(r.product) ? <Check size={16} strokeWidth={3} /> : <Plus size={16} strokeWidth={3} />}
+                  </button>
                 </li>
               );
             })}
@@ -188,11 +213,24 @@ export function RankingsView({
         {data && rows.length > 0 && (
           <p className="muted small rk-foot">
             {mode === 'top'
-              ? t('Units sold, all stores, {range}. Sample data.', { range })
+              ? sort === 'rate'
+                ? t('Units sold per store per week on sale, {range}. Sample data.', { range })
+                : t('Units sold, all stores, {range}. Sample data.', { range })
               : t("Ranked by sales per store per week since launch, so a newer line isn't beaten just for being newer. Sample data.")}
           </p>
         )}
       </div>
+      {list.items.length > 0 && (
+        <div className="rk-listbar">
+          <span>
+            <b>{t('Shopping list')}</b>
+            <small>{tn(list.items.length, '{n} product', '{n} products')}</small>
+          </span>
+          <button className="btn primary" onClick={onOpenList}>
+            <Share2 size={16} /> {t('View & share')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

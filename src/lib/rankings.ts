@@ -91,15 +91,30 @@ function npdInfo(r: RankRow, weekEnding: string) {
   return { isNpd: true, weeks, rate, trend };
 }
 
-/** Top sellers in a category ('' = all), ranked by units for the period. */
-export function topSellers(d: Rankings, category: string, period: Period, n = TOP_N): Ranked[] {
+/** Weeks in the period, or fewer if the line launched part-way through it. */
+function weeksOnSale(r: RankRow, period: Period, weekEnding: string) {
+  const end = new Date(`${weekEnding}T12:00:00`);
+  const full =
+    period === 'ytd' ? Math.max(1, Math.ceil((end.getTime() - new Date(end.getFullYear(), 0, 1).getTime()) / (7 * 864e5))) : period === '12w' ? 12 : 4;
+  return r.npdLaunch ? Math.min(full, weeksSince(r.npdLaunch, weekEnding)) : full;
+}
+
+/**
+ * Top sellers in a category ('' = all) for the period, ranked by rate of sale (units per store
+ * per week on sale, so lines in fewer stores or launched part-way through aren't penalised)
+ * or by total units.
+ */
+export function topSellers(d: Rankings, category: string, period: Period, sort: NpdSort = 'rate', n = TOP_N): Ranked[] {
   const units = (r: RankRow) => (period === 'ytd' ? r.ytd : period === '12w' ? r.w12 : r.w4);
   const rows = d.rows.filter((r) => !category || r.category === category);
-  // Movement uses the category ranking a month ago, so it's only shown within one category, year to date.
-  const showMove = period === 'ytd' && !!category;
+  // Movement uses last month's category ranking by units, so it's only shown for that view.
+  const showMove = period === 'ytd' && !!category && sort === 'total';
   return rows
-    .map((r) => ({ ...r, units: units(r), ...npdInfo(r, d.weekEnding) }))
-    .sort((a, b) => b.units - a.units)
+    .map((r) => {
+      const npd = npdInfo(r, d.weekEnding);
+      return { ...r, ...npd, units: units(r), rate: units(r) / Math.max(1, r.stores) / weeksOnSale(r, period, d.weekEnding) };
+    })
+    .sort((a, b) => (sort === 'rate' ? b.rate - a.rate : b.units - a.units))
     .slice(0, n)
     .map((r, i) => ({ ...r, rank: i + 1, move: showMove && r.prevRank ? r.prevRank - (i + 1) : null }));
 }

@@ -3829,8 +3829,8 @@ h3,
 }
 .rk-item {
   display: grid;
-  grid-template-columns: 24px 52px minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 22px 48px minmax(0, 1fr) auto 34px;
+  gap: 8px;
   align-items: center;
   padding: 9px 0;
   border-bottom: 1px solid var(--border);
@@ -4018,4 +4018,50 @@ h3,
   .theme-label {
     display: none;
   }
+}
+
+/* Rankings → shopping list */
+.rk-add {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+}
+.rk-add.added {
+  background: var(--green);
+  border-color: transparent;
+  color: var(--surface);
+}
+.rk-addall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+}
+.rk-listbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
+}
+.rk-screen .rk-body {
+  padding-bottom: 24px;
+}
+.rk-listbar span {
+  display: flex;
+  flex-direction: column;
+}
+.rk-listbar small {
+  color: var(--muted);
 }
