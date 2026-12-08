@@ -1,4 +1,5 @@
 import { ExternalLink, FileText, Image as ImageIcon, Loader2, Minus, Play, Plus, Share2, Video, X } from 'lucide-react';
+import { date, t, tn } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cachedMedia, fetchMedia, markSeen, mediaBlob, seenIds, youtubeId, type MediaItem, type ResolvedMedia } from '../lib/media';
 import { shareBlob } from '../lib/report';
@@ -15,14 +16,8 @@ interface Props {
 
 function niceDate(d?: string) {
   if (!d) return '';
-  const t = new Date(`${d}T12:00:00`);
-  return isNaN(t.getTime())
-    ? d
-    : t.toLocaleDateString([], {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
+  const at = new Date(`${d}T12:00:00`);
+  return isNaN(at.getTime()) ? d : date(at, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function TypeIcon({ type }: { type: MediaItem['type'] }) {
@@ -117,11 +112,11 @@ function ZoomImage({ src, alt }: { src: string; alt: string }) {
         <img src={src} alt={alt} draggable={false} style={{ width: `${scale * 100}%` }} />
       </div>
       <div className="media-zoom-bar">
-        <button className="btn ghost icon-only" onClick={() => zoomTo(scale / 1.5)} disabled={scale <= 1} aria-label="Zoom out">
+        <button className="btn ghost icon-only" onClick={() => zoomTo(scale / 1.5)} disabled={scale <= 1} aria-label={t('Zoom out')}>
           <Minus size={18} />
         </button>
         <span className="muted small">{Math.round(scale * 100)}%</span>
-        <button className="btn ghost icon-only" onClick={() => zoomTo(scale * 1.5)} disabled={scale >= 6} aria-label="Zoom in">
+        <button className="btn ghost icon-only" onClick={() => zoomTo(scale * 1.5)} disabled={scale >= 6} aria-label={t('Zoom in')}>
           <Plus size={18} />
         </button>
       </div>
@@ -145,7 +140,7 @@ export function Viewer({ item, onClose }: { item: ResolvedMedia; onClose: () => 
         setBlob(b);
         setBlobUrl(url);
       })
-      .catch((e) => live && setError(`${(e as Error).message}. Connect to the internet once to save it to this phone.`));
+      .catch(() => live && setError(t('Connect to the internet once to save it to this phone.')));
     return () => {
       live = false;
       if (url) URL.revokeObjectURL(url);
@@ -159,14 +154,14 @@ export function Viewer({ item, onClose }: { item: ResolvedMedia; onClose: () => 
       <header className="media-viewer-head">
         <div>
           <h3>{item.title}</h3>
-          <p className="muted small">{[item.tag, niceDate(item.date)].filter(Boolean).join(' · ')}</p>
+          <p className="muted small">{[item.tag && t(item.tag), niceDate(item.date)].filter(Boolean).join(' · ')}</p>
         </div>
         {blob && (
-          <button className="btn ghost icon-only" onClick={share} aria-label="Share" title="Share">
+          <button className="btn ghost icon-only" onClick={share} aria-label={t('Share')} title={t('Share')}>
             <Share2 size={18} />
           </button>
         )}
-        <button className="btn ghost icon-only" onClick={onClose} aria-label="Close" title="Close">
+        <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Close')} title={t('Close')}>
           <X size={20} />
         </button>
       </header>
@@ -174,7 +169,7 @@ export function Viewer({ item, onClose }: { item: ResolvedMedia; onClose: () => 
         <div className="notice error">{error}</div>
       ) : !blobUrl ? (
         <div className="media-loading">
-          <Loader2 size={22} className="spin" /> Loading…
+          <Loader2 size={22} className="spin" /> {t('Loading…')}
         </div>
       ) : item.type === 'video' ? (
         <video className="media-video" src={blobUrl} controls autoPlay playsInline />
@@ -215,7 +210,7 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
   });
 
   const tags = useMemo(() => [...new Set(items.map((i) => i.tag).filter((t): t is string => !!t))], [items]);
-  if (!items.length) return page ? <p className="muted">Nothing in the media hub yet.</p> : null;
+  if (!items.length) return page ? <p className="muted">{t('Nothing in the media hub yet.')}</p> : null;
 
   const unseen = items.filter((i) => !seen.has(i.id)).length;
   const filtered = filter ? items.filter((i) => i.tag === filter) : items;
@@ -235,7 +230,7 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
         const b = await mediaBlob(item.fileUrl);
         await shareBlob(item.file.split('/').pop() ?? 'planogram.pdf', b);
       } catch (e) {
-        alert(`Couldn't open the PDF: ${(e as Error).message}`);
+        alert(t("Couldn't open the PDF: {error}", { error: (e as Error).message }));
       }
       return;
     }
@@ -247,13 +242,14 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
       {!page && (
       <CardHead
         icon={<Video size={20} />}
-        title="Media hub"
+        title={t('Media hub')}
         open={expanded}
         onToggle={toggle}
         sub={
           <>
-            {items.length} item{items.length === 1 ? '' : 's'}: planograms, adverts & videos{unseen ? ' · ' : ''}
-            {unseen ? <b className="media-new-count">{unseen} new</b> : null}
+            {tn(items.length, '{n} item', '{n} items')}: {t('planograms, adverts & videos')}
+            {unseen ? ' · ' : ''}
+            {unseen ? <b className="media-new-count">{t('{n} new', { n: unseen })}</b> : null}
           </>
         }
       />
@@ -263,11 +259,11 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
           {tags.length > 1 && (
             <div className="media-chips">
               <button className={`chip ${!filter ? 'on' : ''}`} onClick={() => setFilter(null)}>
-                All
+                {t('All')}
               </button>
-              {tags.map((t) => (
-                <button key={t} className={`chip ${filter === t ? 'on' : ''}`} onClick={() => setFilter(filter === t ? null : t)}>
-                  {t}
+              {tags.map((tg) => (
+                <button key={tg} className={`chip ${filter === tg ? 'on' : ''}`} onClick={() => setFilter(filter === tg ? null : tg)}>
+                  {t(tg)}
                 </button>
               ))}
             </div>
@@ -281,13 +277,13 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
                   <span className="hist-text">
                     <b>{item.title}</b>
                     <small>
-                      {[item.tag, niceDate(item.date)].filter(Boolean).join(' · ')}
+                      {[item.tag && t(item.tag), niceDate(item.date)].filter(Boolean).join(' · ')}
                       {item.type === 'youtube' ? ' · YouTube' : ''}
                     </small>
                     {item.description && <small className="media-desc">{item.description}</small>}
                   </span>
                   {!seen.has(item.id) ? (
-                    <span className="pill good">New</span>
+                    <span className="pill good">{t('New')}</span>
                   ) : (
                     (item.type === 'youtube' || item.type === 'link') && <ExternalLink size={16} className="muted" />
                   )}
@@ -312,7 +308,7 @@ export function MediaHub({ libraryBase, closeRef, page = false }: Props) {
           {filtered.length > 4 && (
             <div className="row wrap">
               <button className="btn ghost" onClick={() => setShowAll((v) => !v)}>
-                {showAll ? 'Show fewer' : `Show all ${filtered.length}`}
+                {showAll ? t('Show fewer') : t('Show all {n}', { n: filtered.length })}
               </button>
             </div>
           )}

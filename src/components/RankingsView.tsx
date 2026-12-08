@@ -1,0 +1,198 @@
+import { ArrowLeft, ChevronDown, ChevronRight, Loader2, Package, Sparkles, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { offerForProduct, type Coupon } from '../lib/coupons';
+import { date, num, offerText, t, tn } from '../lib/i18n';
+import { loadRankings, NPD_WEEKS, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
+import { LanguageButton } from './LanguagePicker';
+
+export type RankMode = 'top' | 'npd';
+
+let cache: { base: string; data: Rankings } | null = null;
+
+/** Loads the rankings once per app session (they change weekly). */
+export function useRankings(libraryBase: string) {
+  const [data, setData] = useState<Rankings | null>(cache?.base === libraryBase ? cache.data : null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (cache?.base === libraryBase) return;
+    let live = true;
+    loadRankings(libraryBase)
+      .then((d) => {
+        cache = { base: libraryBase, data: d };
+        if (live) setData(d);
+      })
+      .catch((e) => live && setError((e as Error).message));
+    return () => {
+      live = false;
+    };
+  }, [libraryBase]);
+  return { data, error };
+}
+
+function Move({ r }: { r: Ranked }) {
+  if (r.move === null) return r.isNpd && !r.prevRank ? <span className="rk-new">{t('New')}</span> : null;
+  if (r.move === 0) return <span className="rk-flat">–</span>;
+  return r.move > 0 ? <span className="rk-up">▲ {r.move}</span> : <span className="rk-down">▼ {-r.move}</span>;
+}
+
+function Trend({ c }: { c: number | null | undefined }) {
+  if (c === null || c === undefined) return <span className="rk-new">{t('New')}</span>;
+  const p = Math.round(c * 100);
+  if (Math.abs(p) < 2) return <span className="rk-flat">{t('steady')}</span>;
+  return p > 0 ? <span className="rk-up">▲ {p}%</span> : <span className="rk-down">▼ {-p}%</span>;
+}
+
+/** Top 20 sellers by category, and the best new lines (NPD). Product names stay in English. */
+export function RankingsView({
+  libraryBase,
+  initial,
+  offers,
+  onOpenOffer,
+  onClose,
+}: {
+  libraryBase: string;
+  initial: RankMode;
+  offers: Coupon[];
+  onOpenOffer: (id: string) => void;
+  onClose: () => void;
+}) {
+  const { data, error } = useRankings(libraryBase);
+  const [mode, setMode] = useState<RankMode>(initial);
+  const [cat, setCat] = useState('');
+  const [period, setPeriod] = useState<Period>('ytd');
+  const [sort, setSort] = useState<NpdSort>('rate');
+
+  // Top sellers open on the first category (Soft drinks); NPD opens on all categories.
+  useEffect(() => {
+    if (data && initial === 'top' && !cat) setCat(data.categories[0] ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const rows = useMemo(() => {
+    if (!data) return [];
+    return mode === 'top' ? topSellers(data, cat, period) : topNpd(data, cat, sort);
+  }, [data, mode, cat, period, sort]);
+
+  const to = data?.weekEnding ? new Date(`${data.weekEnding}T12:00:00`) : null;
+  const from =
+    to && (period === 'ytd' ? new Date(to.getFullYear(), 0, 1) : new Date(to.getTime() - (period === '12w' ? 12 : 4) * 7 * 864e5 + 864e5));
+  const range = to && from ? `${date(from, { day: 'numeric', month: 'short' })} – ${date(to, { day: 'numeric', month: 'short' })}` : '';
+
+  return (
+    <div className="cp-screen rk-screen" role="dialog" aria-label={mode === 'top' ? t('Top sellers') : t('Top NPD')}>
+      <header className="cp-head">
+        <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Back')}>
+          <ArrowLeft size={20} className="flip-rtl" />
+        </button>
+        <h2 className="tool-title">{mode === 'top' ? t('Top sellers') : t('Top NPD')}</h2>
+        <LanguageButton />
+      </header>
+      <div className="cp-body rk-body">
+        <div className="rk-seg" role="tablist">
+          <button role="tab" aria-selected={mode === 'top'} className={mode === 'top' ? 'on' : ''} onClick={() => setMode('top')}>
+            <Trophy size={16} /> {t('Top sellers')}
+          </button>
+          <button role="tab" aria-selected={mode === 'npd'} className={mode === 'npd' ? 'on' : ''} onClick={() => setMode('npd')}>
+            <Sparkles size={16} /> {t('Top NPD')}
+          </button>
+        </div>
+
+        <div className="rk-filters">
+          {mode === 'top' ? (
+            <label className="rk-select">
+              <select value={period} onChange={(e) => setPeriod(e.target.value as Period)} aria-label={t('Period')}>
+                <option value="ytd">{t('Year to date')}</option>
+                <option value="12w">{t('Last 12 weeks')}</option>
+                <option value="4w">{t('Last 4 weeks')}</option>
+              </select>
+              <ChevronDown size={15} />
+            </label>
+          ) : (
+            <span className="rk-select static">{t('Launched in the last {n} weeks', { n: NPD_WEEKS })}</span>
+          )}
+          {mode === 'npd' ? (
+            <label className="rk-select plain">
+              <select value={sort} onChange={(e) => setSort(e.target.value as NpdSort)} aria-label={t('Rank by')}>
+                <option value="rate">{t('Rate of sale')}</option>
+                <option value="total">{t('Total sales')}</option>
+              </select>
+              <ChevronDown size={14} />
+            </label>
+          ) : (
+            period === 'ytd' && cat && <span className="rk-note">{t('vs last month')}</span>
+          )}
+        </div>
+
+        <div className="rk-chips">
+          <button className={`chip ${cat === '' ? 'on' : ''}`} onClick={() => setCat('')}>
+            {t('All')}
+          </button>
+          {data?.categories.map((c) => (
+            <button key={c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>
+              {t(c)}
+            </button>
+          ))}
+        </div>
+
+        {!data && !error && (
+          <p className="muted rk-wait">
+            <Loader2 size={16} className="spin" /> {t('Loading…')}
+          </p>
+        )}
+        {error && <div className="notice error">{t("Couldn't load the rankings. Check your connection and try again.")}</div>}
+        {data && !rows.length && <p className="muted rk-wait">{mode === 'npd' ? t('No new lines here right now.') : t('No sales here yet.')}</p>}
+
+        {rows.length > 0 && (
+          <ol className="rk-list">
+            {rows.map((r) => {
+              const offer = offerForProduct(r.product, offers);
+              return (
+                <li key={r.product} className="rk-item">
+                  <span className={`rk-rank ${r.rank <= 3 ? `m${r.rank}` : ''}`}>{r.rank}</span>
+                  <span className="rk-img">{r.imageUrl ? <img src={r.imageUrl} alt="" loading="lazy" /> : <Package size={22} />}</span>
+                  <span className="rk-main">
+                    <b lang="en" dir="auto">
+                      {r.product}
+                    </b>
+                    <span className="rk-tags">
+                      {r.isNpd && <span className="rk-tag npd">{t('NPD')}</span>}
+                      {mode === 'npd' && r.weeks && <span className="rk-tag meta">{tn(r.weeks, 'Launched {n} week ago', 'Launched {n} weeks ago')}</span>}
+                      {offer && (
+                        <button className="rk-tag offer" onClick={() => onOpenOffer(offer.id)} title={t('Open offer')}>
+                          {offerText(offer.offer)} <ChevronRight size={12} className="flip-rtl" />
+                        </button>
+                      )}
+                    </span>
+                  </span>
+                  <span className="rk-val">
+                    {mode === 'npd' && sort === 'rate' ? (
+                      <>
+                        <b>{num(r.rate ?? 0, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</b>
+                        <small>{t('per store / week')}</small>
+                        <Trend c={r.trend} />
+                      </>
+                    ) : (
+                      <>
+                        <b>{num(r.units)}</b>
+                        <small>{t('units')}</small>
+                        {mode === 'top' ? <Move r={r} /> : <Trend c={r.trend} />}
+                      </>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {data && rows.length > 0 && (
+          <p className="muted small rk-foot">
+            {mode === 'top'
+              ? t('Units sold, all stores, {range}. Sample data.', { range })
+              : t("Ranked by sales per store per week since launch, so a newer line isn't beaten just for being newer. Sample data.")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

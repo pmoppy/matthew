@@ -1,8 +1,9 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { SignInGate } from './components/SignIn';
+import { initLang, onLangChange } from './lib/i18n';
 import '@fontsource-variable/source-sans-3';
 import '@fontsource-variable/fraunces';
 import './styles.css';
@@ -10,10 +11,26 @@ import './styles.css';
 // The installed web app updates itself via its service worker; the APK checks GitHub Releases instead.
 if (!__NATIVE__) registerSW({ immediate: true });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
+/** Re-renders everything when the language changes (text comes from t(), read at render time). */
+function Root() {
+  const [, setLang] = useState('');
+  useEffect(() => {
+    const off = onLangChange(setLang);
+    return () => {
+      off();
+    };
+  }, []);
+  return (
     <SignInGate>
       <App />
     </SignInGate>
-  </StrictMode>,
+  );
+}
+
+initLang().finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Root />
+    </StrictMode>,
+  ),
 );

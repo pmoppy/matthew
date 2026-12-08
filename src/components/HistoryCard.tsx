@@ -2,15 +2,23 @@ import { History, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CardHead, useOpen } from './CardHead';
 import { clearScans, deleteScan, listScans, type HistoryMeta } from '../lib/history';
+import { date, t, tn } from '../lib/i18n';
 
 function when(at: number): string {
   const d = new Date(at);
   const today = new Date();
   const yesterday = new Date(Date.now() - 86400000);
-  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === today.toDateString()) return `Today ${time}`;
-  if (d.toDateString() === yesterday.toDateString()) return `Yesterday ${time}`;
-  return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`;
+  const time = date(d, { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === today.toDateString()) return t('Today {time}', { time });
+  if (d.toDateString() === yesterday.toDateString()) return t('Yesterday {time}', { time });
+  return `${date(d, { day: 'numeric', month: 'short' })} ${time}`;
+}
+
+/** Saved bays are named in English ("Soft drinks & Crisps bay"); show them in the app language. */
+export function bayLabel(bay: string): string {
+  if (bay === 'Shelf') return t('Shelf');
+  const m = bay.match(/^(.+) bay$/);
+  return m ? t('{cats} bay', { cats: m[1].split(' & ').map((c) => t(c)).join(' & ') }) : bay;
 }
 
 function Thumb({ blob }: { blob: Blob }) {
@@ -32,7 +40,7 @@ export function HistoryCard({ onOpen, refreshKey, page = false }: { onOpen: (id:
       .catch(() => setItems([]));
   }, [refreshKey]);
 
-  if (!items || items.length === 0) return page ? <p className="muted">No scans saved on this phone yet.</p> : null;
+  if (!items || items.length === 0) return page ? <p className="muted">{t('No scans saved on this phone yet.')}</p> : null;
   const shown = showAll || page ? items : items.slice(0, 4);
 
   return (
@@ -40,10 +48,10 @@ export function HistoryCard({ onOpen, refreshKey, page = false }: { onOpen: (id:
       {!page && (
       <CardHead
         icon={<History size={20} />}
-        title="Scan history"
+        title={t('Scan history')}
         open={expanded}
         onToggle={toggle}
-        sub={`${items.length} saved on this phone · last ${when(items[0].at)}`}
+        sub={`${t('{n} saved on this phone', { n: items.length })} · ${t('last {when}', { when: when(items[0].at) })}`}
       />
       )}
       {expanded && (
@@ -54,20 +62,20 @@ export function HistoryCard({ onOpen, refreshKey, page = false }: { onOpen: (id:
                 <button className="hist-open" onClick={() => onOpen(m.id)}>
                   <Thumb blob={m.thumb} />
                   <span className="hist-text">
-                    <b>{m.store ? `${m.store} · ${m.bay}` : m.bay}</b>
+                    <b>{m.store ? `${m.store} · ${bayLabel(m.bay)}` : bayLabel(m.bay)}</b>
                     <small>
-                      {when(m.at)} · {m.total ? `${m.present}/${m.total} top sellers` : `${m.facings} products`}
-                      {m.photos && m.photos > 1 ? ` · ${m.photos} photos` : ''}
-                      {m.planogramScore !== undefined ? ` · planogram ${Math.round(m.planogramScore * 100)}%` : ''}
+                      {when(m.at)} · {m.total ? t('{n}/{total} top sellers', { n: m.present, total: m.total }) : tn(m.facings, '{n} product', '{n} products')}
+                      {m.photos && m.photos > 1 ? ` · ${t('{n} photos', { n: m.photos })}` : ''}
+                      {m.planogramScore !== undefined ? ` · ${t('planogram {pct}%', { pct: Math.round(m.planogramScore * 100) })}` : ''}
                     </small>
                   </span>
                   {m.total > 0 && (
-                    <span className={`pill ${m.missing ? 'bad' : 'good'}`}>{m.missing ? `${m.missing} missing` : 'All in'}</span>
+                    <span className={`pill ${m.missing ? 'bad' : 'good'}`}>{m.missing ? t('{n} missing', { n: m.missing }) : t('All in')}</span>
                   )}
                 </button>
                 <button
                   className="shop-remove"
-                  aria-label="Delete scan"
+                  aria-label={t('Delete scan')}
                   onClick={async () => {
                     await deleteScan(m.id);
                     setItems((xs) => (xs ?? []).filter((x) => x.id !== m.id));
@@ -81,19 +89,19 @@ export function HistoryCard({ onOpen, refreshKey, page = false }: { onOpen: (id:
           <div className="row wrap">
             {items.length > 4 && (
               <button className="btn ghost" onClick={() => setShowAll((v) => !v)}>
-                {showAll ? 'Show fewer' : `Show all ${items.length}`}
+                {showAll ? t('Show fewer') : t('Show all {n}', { n: items.length })}
               </button>
             )}
             <button
               className="btn ghost"
               onClick={async () => {
-                if (confirm('Delete all saved scans from this phone?')) {
+                if (confirm(t('Delete all saved scans from this phone?'))) {
                   await clearScans();
                   setItems([]);
                 }
               }}
             >
-              <Trash2 size={16} /> Clear history
+              <Trash2 size={16} /> {t('Clear history')}
             </button>
           </div>
         </>

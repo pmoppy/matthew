@@ -2,6 +2,8 @@ import { Loader2, LockKeyhole } from 'lucide-react';
 import { useState } from 'react';
 import { signedInAs, signIn } from '../lib/auth';
 import { track } from '../lib/usage';
+import { t } from '../lib/i18n';
+import { LanguageButton } from './LanguagePicker';
 
 /** Shows the sign-in screen until the tester has signed in on this device (remembered after that). */
 export function SignInGate({ children }: { children: React.ReactNode }) {
@@ -22,9 +24,9 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
         setUser(name.trim());
         track('sign_in');
       }
-      else setError('Wrong username or password.');
+      else setError(t('Wrong username or password.'));
     } catch {
-      setError("Couldn't check the password on this browser.");
+      setError(t("Couldn't check the password on this browser."));
     } finally {
       setBusy(false);
     }
@@ -32,12 +34,15 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="signin">
+      <div className="signin-lang">
+        <LanguageButton />
+      </div>
       <form className="signin-card card" onSubmit={submit}>
         <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={56} height={56} />
         <h1>ShelfScan</h1>
-        <p className="muted">Sign in to try the app.</p>
+        <p className="muted">{t('Sign in to try the app.')}</p>
         <label>
-          <span>Username</span>
+          <span>{t('Username')}</span>
           <input
             className="input"
             autoComplete="username"
@@ -48,7 +53,7 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
           />
         </label>
         <label>
-          <span>Password</span>
+          <span>{t('Password')}</span>
           <input
             className="input"
             type="password"
@@ -60,7 +65,7 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
         </label>
         {error && <div className="notice error">{error}</div>}
         <button className="btn primary full" disabled={busy || !name || !pass}>
-          {busy ? <Loader2 size={18} className="spin" /> : <LockKeyhole size={18} />} Sign in
+          {busy ? <Loader2 size={18} className="spin" /> : <LockKeyhole size={18} />} {t('Sign in')}
         </button>
       </form>
     </div>

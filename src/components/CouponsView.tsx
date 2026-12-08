@@ -41,11 +41,19 @@ import type { CatalogState } from '../lib/catalog';
 import type { SalesInfo } from '../lib/sales';
 import type { Settings } from '../lib/types';
 import { RedeemView } from './RedeemView';
+import { couponTitle } from '../lib/coupons';
+import { date, lang, offerText, packText, t, tn } from '../lib/i18n';
+
+/** Claims store their title as "Brand · Offer"; show the offer part in the app language. */
+export function claimTitle(title: string) {
+  const i = title.lastIndexOf(' · ');
+  return i < 0 ? title : `${title.slice(0, i)} · ${offerText(title.slice(i + 3))}`;
+}
 
 function ends(d?: string) {
   if (!d) return '';
-  const t = new Date(`${d}T12:00:00`);
-  return isNaN(t.getTime()) ? d : `Ends ${t.toLocaleDateString([], { day: 'numeric', month: 'short' })}`;
+  const at = new Date(`${d}T12:00:00`);
+  return isNaN(at.getTime()) ? d : t('Ends {date}', { date: date(at, { day: 'numeric', month: 'short' }) });
 }
 
 function CouponCard({
@@ -82,13 +90,19 @@ function CouponCard({
         {c.label ? (
           <span className="coupon-best coupon-label">
             <Sparkles size={13} />
-            {c.label} <small>{c.label === 'NPD' ? 'new product launch' : ''}</small>
+            {c.label === 'NPD' && lang().code !== 'en' ? (
+              t('new product launch')
+            ) : (
+              <>
+                {t(c.label)} <small>{c.label === 'NPD' ? t('new product launch') : ''}</small>
+              </>
+            )}
           </span>
         ) : (
           best && (
             <span className="coupon-best">
               <TrendingUp size={13} />
-              {best} <small>in stores like yours</small>
+              {best} <small>{t('in stores like yours')}</small>
             </span>
           )
         )}
@@ -96,31 +110,31 @@ function CouponCard({
           {c.featured && <Star size={12} className="coupon-star" fill="currentColor" />}
           {c.brand}
         </small>
-        <b className="coupon-offer">{c.offer}</b>
-        <span className="coupon-title">{c.title}</span>
+        <b className="coupon-offer">{offerText(c.offer)}</b>
+        <span className="coupon-title">{couponTitle(c)}</span>
         <small className="coupon-meta">
-          Min {c.minCases} · {c.pack} · {ends(c.ends)}
+          {t('Min {n}', { n: c.minCases })} · {packText(c.pack)} · {ends(c.ends)}
         </small>
       </span>
       <span className="coupon-tick" aria-hidden>
         {selected ? <Check size={16} strokeWidth={3} /> : null}
       </span>
-      {inBasket && !selected && <span className="coupon-flag">In basket</span>}
+      {inBasket && !selected && <span className="coupon-flag">{t('In basket')}</span>}
       <span className="coupon-acts" onClick={(e) => e.stopPropagation()}>
         <button className={`btn ${selected ? 'on' : ''}`} onClick={onToggle}>
-          {selected ? <Check size={16} /> : <ShoppingBasket size={16} />} {selected ? 'Selected' : 'Add to basket'}
+          {selected ? <Check size={16} /> : <ShoppingBasket size={16} />} {selected ? t('Selected') : t('Add to basket')}
         </button>
         {claim?.status === 'pending' ? (
           <span className="claim-badge pending">
-            <Clock size={14} /> Claim pending
+            <Clock size={14} /> {t('Claim pending')}
           </span>
         ) : claim?.status === 'approved' ? (
           <span className="claim-badge approved">
-            <Check size={14} /> Redeemed {money(claim.saving)}
+            <Check size={14} /> {t('Redeemed {amount}', { amount: money(claim.saving) })}
           </span>
         ) : (
           <button className="btn redeem-btn" onClick={onRedeem} disabled={!!open}>
-            {claim?.status === 'rejected' ? <RotateCcw size={16} /> : <Camera size={16} />} {claim?.status === 'rejected' ? 'Resubmit' : 'Redeem'}
+            {claim?.status === 'rejected' ? <RotateCcw size={16} /> : <Camera size={16} />} {claim?.status === 'rejected' ? t('Resubmit') : t('Redeem')}
           </button>
         )}
       </span>
@@ -232,17 +246,17 @@ export function CouponsView({
     const store = loadStore().trim() || undefined;
     const r = await shareText('Order', orderText(lines, store));
     track('basket_sent', `${store ?? 'no store picked'} · ${totals.cases} cases · ${money(totals.total)} · saved ${money(totals.savings)}`);
-    if (r === 'copied') setToast('Order copied: paste it into your wholesaler app or email');
-    else if (r === 'failed') setToast("Couldn't share the order");
+    if (r === 'copied') setToast(t('Order copied: paste it into your wholesaler app or email'));
+    else if (r === 'failed') setToast(t("Couldn't share the order"));
   };
 
   return (
-    <div className="cp-screen" role="dialog" aria-label="Offers and basket">
+    <div className="cp-screen" role="dialog" aria-label={t('Offers')}>
       <header className="cp-head">
-        <button className="btn ghost icon-only" onClick={onClose} aria-label="Back">
-          <ArrowLeft size={20} />
+        <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Back')}>
+          <ArrowLeft size={20} className="flip-rtl" />
         </button>
-        <h2 className="tool-title">{tab === 'offers' ? 'Offers' : tab === 'basket' ? 'Basket' : 'My claims'}</h2>
+        <h2 className="tool-title">{tab === 'offers' ? t('Offers') : tab === 'basket' ? t('Basket') : t('My claims')}</h2>
       </header>
 
       {tab === 'offers' ? (
@@ -250,29 +264,27 @@ export function CouponsView({
           <div className="cp-summary">
             <div>
               <span className="cp-summary-label">
-                <TicketPercent size={15} /> Available offers
+                <TicketPercent size={15} /> {t('Available offers')}
               </span>
               <b>{money(coupons.reduce((n, c) => n + c.saving, 0))}</b>
-              <small>
-                {coupons.length} offer{coupons.length === 1 ? '' : 's'} to claim
-              </small>
+              <small>{tn(coupons.length, '{n} offer to claim', '{n} offers to claim')}</small>
             </div>
             <div>
               <span className="cp-summary-label">
-                <Wallet size={15} /> Your balance
+                <Wallet size={15} /> {t('Your balance')}
               </span>
               <b>{money(store ? ct.balance : balance)}</b>
               <small>
-                {!store ? (balanceNote ?? 'Pick your store on the home screen') : ct.pending ? `${money(ct.pending)} pending` : 'From approved claims'}
+                {!store ? t(balanceNote ?? 'Pick your store on the home screen') : ct.pending ? t('{amount} pending', { amount: money(ct.pending) }) : t('From approved claims')}
               </small>
             </div>
           </div>
-          <p className="muted small cp-intro">Add offers to your basket to order. Bought one? Tap Redeem and photograph it on your shelf.</p>
-          {!coupons.length && <p className="muted">No offers right now. Check back soon.</p>}
+          <p className="muted small cp-intro">{t('Add offers to your basket to order. Bought one? Tap Redeem and photograph it on your shelf.')}</p>
+          {!coupons.length && <p className="muted">{t('No offers right now. Check back soon.')}</p>}
           {coupons.some((c) => c.featured) && (
             <>
               <h3 className="cp-section">
-                <Star size={15} fill="currentColor" /> Featured offers
+                <Star size={15} fill="currentColor" /> {t('Featured offers')}
               </h3>
               <div className="coupon-list">
                 {coupons
@@ -290,7 +302,7 @@ export function CouponsView({
                     />
                   ))}
               </div>
-              <h3 className="cp-section">All offers</h3>
+              <h3 className="cp-section">{t('All offers')}</h3>
             </>
           )}
           <div className="coupon-list">
@@ -309,15 +321,15 @@ export function CouponsView({
                 />
               ))}
           </div>
-          <p className="muted small cp-note">Sample offers and prices for this demo.</p>
+          <p className="muted small cp-note">{t('Sample offers and prices for this demo.')}</p>
           {picked.size > 0 && (
             <div className="cp-bar">
               <span>
-                <b>{picked.size} selected</b>
-                <small>Save {money(pickedSaving)}</small>
+                <b>{t('{n} selected', { n: picked.size })}</b>
+                <small>{t('Save {amount}', { amount: money(pickedSaving) })}</small>
               </span>
               <button className="btn primary" onClick={addPicked}>
-                <ShoppingBasket size={18} /> Add to basket
+                <ShoppingBasket size={18} /> {t('Add to basket')}
               </button>
             </div>
           )}
@@ -339,9 +351,9 @@ export function CouponsView({
           {!lines.length ? (
             <div className="cp-empty">
               <ShoppingBasket size={36} />
-              <p>Your basket is empty.</p>
+              <p>{t('Your basket is empty.')}</p>
               <button className="btn" onClick={() => setTab('offers')}>
-                <TicketPercent size={18} /> See offers
+                <TicketPercent size={18} /> {t('See offers')}
               </button>
             </div>
           ) : (
@@ -355,25 +367,25 @@ export function CouponsView({
                       <span className="basket-info">
                         <b>{l.coupon.product}</b>
                         <small>
-                          {l.coupon.pack} · {money(l.coupon.casePrice)} each
+                          {packText(l.coupon.pack)} · {t('{amount} each', { amount: money(l.coupon.casePrice) })}
                         </small>
                         {l.saving ? (
                           <small className="basket-ok">
-                            <Check size={12} strokeWidth={3} /> Coupon "{l.coupon.offer}" −{money(l.saving)}
+                            <Check size={12} strokeWidth={3} /> {t('Coupon "{offer}"', { offer: offerText(l.coupon.offer) })} −{money(l.saving)}
                           </small>
                         ) : (
                           <small className="basket-warn">
-                            Add {short} more to use "{l.coupon.offer}"
+                            {t('Add {n} more to use "{offer}"', { n: short, offer: offerText(l.coupon.offer) })}
                           </small>
                         )}
                       </span>
                       <span className="basket-qty">
                         <span className="stepper">
-                          <button onClick={() => setCases(l.coupon.id, l.cases - 1)} aria-label="One case fewer">
+                          <button onClick={() => setCases(l.coupon.id, l.cases - 1)} aria-label={t('One case fewer')}>
                             {l.cases === 1 ? <Trash2 size={14} /> : <Minus size={14} />}
                           </button>
                           <b>{l.cases}</b>
-                          <button onClick={() => setCases(l.coupon.id, l.cases + 1)} aria-label="One case more">
+                          <button onClick={() => setCases(l.coupon.id, l.cases + 1)} aria-label={t('One case more')}>
                             <Plus size={14} />
                           </button>
                         </span>
@@ -384,15 +396,15 @@ export function CouponsView({
                 })}
               </ul>
               <div className="basket-totals">
-                <span>Subtotal</span>
+                <span>{t('Subtotal')}</span>
                 <span>{money(totals.subtotal)}</span>
-                <span className="basket-ok">Coupon savings</span>
+                <span className="basket-ok">{t('Coupon savings')}</span>
                 <span className="basket-ok">−{money(totals.savings)}</span>
-                <b>Total</b>
+                <b>{t('Total')}</b>
                 <b>{money(totals.total)}</b>
               </div>
               <button className="btn primary full" onClick={send}>
-                <Send size={18} /> Send order to wholesaler
+                <Send size={18} /> {t('Send order to wholesaler')}
               </button>
               {amazon && (
                 <a
@@ -402,43 +414,43 @@ export function CouponsView({
                   rel="noopener noreferrer"
                   onClick={() => track('basket_amazon', `${amazon.count} item${amazon.count > 1 ? 's' : ''} · ${money(totals.total)}`)}
                 >
-                  <ExternalLink size={18} /> Send to Amazon basket
+                  <ExternalLink size={18} /> {t('Send to Amazon basket')}
                 </a>
               )}
               {amazon && (
                 <p className="muted small cp-note" style={{ margin: '6px 2px 0' }}>
-                  Proof of concept: opens Amazon UK with {amazon.count} item{amazon.count > 1 ? 's' : ''} in your basket. Amazon prices, coupons not applied.
-                  {amazon.missing.length ? ` Not on Amazon: ${amazon.missing.join(', ')}.` : ''}
+                  {t('Proof of concept: opens Amazon UK with {n} items in your basket. Amazon prices, coupons not applied.', { n: amazon.count })}
+                  {amazon.missing.length ? ` ${t('Not on Amazon: {list}.', { list: amazon.missing.join(', ') })}` : ''}
                 </p>
               )}
               <button
                 className="btn ghost full"
                 onClick={() => {
-                  if (confirm('Empty the basket?')) setBasket({});
+                  if (confirm(t('Empty the basket?'))) setBasket({});
                 }}
               >
-                <Trash2 size={16} /> Empty basket
+                <Trash2 size={16} /> {t('Empty basket')}
               </button>
               <p className="muted small cp-note">
-                Sample offers and prices for this demo. The order opens your share sheet, ready to send.
+                {t('Sample offers and prices for this demo. The order opens your share sheet, ready to send.')}
               </p>
             </>
           )}
         </div>
       )}
-      <nav className="cp-tabbar" aria-label="Offers">
+      <nav className="cp-tabbar" aria-label={t('Offers')}>
         <button className={tab === 'offers' ? 'on' : ''} onClick={() => setTab('offers')}>
           <TicketPercent size={20} />
-          <span>Offers</span>
+          <span>{t('Offers')}</span>
         </button>
         <button className={tab === 'basket' ? 'on' : ''} onClick={() => setTab('basket')}>
           <ShoppingBasket size={20} />
-          <span>Basket</span>
+          <span>{t('Basket')}</span>
           {lines.length > 0 && <b className="cp-tab-count">{lines.length}</b>}
         </button>
         <button className={tab === 'claims' ? 'on' : ''} onClick={() => setTab('claims')}>
           <Receipt size={20} />
-          <span>My claims</span>
+          <span>{t('My claims')}</span>
           {ct.pendingCount > 0 && <b className="cp-tab-count pending">{ct.pendingCount}</b>}
         </button>
       </nav>
@@ -455,7 +467,7 @@ export function CouponsView({
             setRedeem(null);
             setClaims((cs) => [c, ...(cs ?? []).filter((x) => x.key !== c.key)]);
             setTab('claims');
-            setToast('Claim sent: we will review it shortly');
+            setToast(t('Claim sent: we will review it shortly'));
           }}
         />
       )}
@@ -479,51 +491,54 @@ function ClaimsTab({
   onRefresh: () => void;
   onResubmit: (offerId: string) => void;
 }) {
-  if (!store) return <div className="cp-body"><p className="muted">Pick your store on the home screen to see its claims.</p></div>;
+  if (!store)
+    return (
+      <div className="cp-body">
+        <p className="muted">{t('Pick your store on the home screen to see its claims.')}</p>
+      </div>
+    );
   return (
     <div className="cp-body">
       <div className="cp-summary">
         <div>
           <span className="cp-summary-label">
-            <Clock size={15} /> Pending
+            <Clock size={15} /> {t('Pending')}
           </span>
           <b>{money(totals.pending)}</b>
-          <small>
-            {totals.pendingCount} claim{totals.pendingCount === 1 ? '' : 's'}
-          </small>
+          <small>{tn(totals.pendingCount, '{n} claim', '{n} claims')}</small>
         </div>
         <div>
           <span className="cp-summary-label">
-            <Wallet size={15} /> Your balance
+            <Wallet size={15} /> {t('Your balance')}
           </span>
           <b>{money(totals.balance)}</b>
           <small>
-            {totals.paidCount} approved · {store}
+            {t('{n} approved', { n: totals.paidCount })} · {store}
           </small>
         </div>
       </div>
       {error && <div className="notice error">{error}</div>}
       {!claims ? (
-        <p className="muted">Loading…</p>
+        <p className="muted">{t('Loading…')}</p>
       ) : !claims.length ? (
         <div className="cp-empty">
           <Receipt size={36} />
-          <p>No claims yet. Bought an offer? Tap Redeem on it and photograph it on your shelf.</p>
+          <p>{t('No claims yet. Bought an offer? Tap Redeem on it and photograph it on your shelf.')}</p>
         </div>
       ) : (
         <ul className="claim-list">
           {claims.map((c) => (
             <li key={c.key} className="claim-row">
               <span className="claim-text">
-                <b>{c.title}</b>
+                <b>{claimTitle(c.title)}</b>
                 <small>
-                  {c.product} · sent {new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  {c.product} · {t('sent {when}', { when: date(c.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
                 </small>
-                {c.status === 'rejected' && c.reason && <small className="claim-reason">Not approved: {c.reason}</small>}
+                {c.status === 'rejected' && c.reason && <small className="claim-reason">{t('Not approved: {reason}', { reason: t(c.reason) })}</small>}
               </span>
               {c.status === 'pending' ? (
                 <span className="claim-badge pending">
-                  <Clock size={14} /> Pending
+                  <Clock size={14} /> {t('Pending')}
                 </span>
               ) : c.status === 'approved' ? (
                 <span className="claim-badge approved">
@@ -532,10 +547,10 @@ function ClaimsTab({
               ) : (
                 <span className="claim-side">
                   <span className="claim-badge rejected">
-                    <X size={14} /> Rejected
+                    <X size={14} /> {t('Rejected')}
                   </span>
                   <button className="btn ghost" onClick={() => onResubmit(c.offerId)}>
-                    <RotateCcw size={14} /> Resubmit
+                    <RotateCcw size={14} /> {t('Resubmit')}
                   </button>
                 </span>
               )}
@@ -544,10 +559,10 @@ function ClaimsTab({
         </ul>
       )}
       <button className="btn ghost full" onClick={onRefresh}>
-        <RotateCcw size={16} /> Refresh
+        <RotateCcw size={16} /> {t('Refresh')}
       </button>
       <p className="muted small cp-note">
-        <CircleAlert size={12} /> Claims are checked by the ShelfScan team. Approved savings are added to your balance.
+        <CircleAlert size={12} /> {t('Claims are checked by the ShelfScan team. Approved savings are added to your balance.')}
       </p>
     </div>
   );

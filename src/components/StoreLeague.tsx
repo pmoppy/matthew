@@ -1,3 +1,4 @@
+import { date, t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { listScans, type HistoryMeta } from '../lib/history';
 
@@ -56,31 +57,31 @@ export function StoreLeague({ onOpen, refreshKey }: { onOpen: (id: string) => vo
   return (
     <section className="card league">
       <div className="league-head">
-        <h3>Your stores</h3>
-        <span className="muted small">Top sellers on shelf · average {avg}%</span>
+        <h3>{t('Your stores')}</h3>
+        <span className="muted small">{t('Top sellers on shelf · average {pct}%', { pct: avg })}</span>
       </div>
       {(
         <ul className="league-list">
           {rows.map((r) => {
-            const t = tone(r.pct);
+            const tn = tone(r.pct);
             return (
               <li key={r.store}>
                 <button
                   className="league-row"
                   onClick={() => onOpen(r.latestId)}
-                  aria-label={`${r.store}: ${r.pct}% of top sellers on shelf. Open latest scan`}
+                  aria-label={`${r.store}: ${r.pct}%`}
                 >
                   <span className="league-name">
                     <b>{r.store}</b>
                     <small>
-                      {new Date(r.at).toLocaleDateString([], { day: 'numeric', month: 'short' })} · {r.present}/{r.total}
-                      {r.bays > 1 ? ` · ${r.bays} bays` : ''}
+                      {date(r.at, { day: 'numeric', month: 'short' })} · {r.present}/{r.total}
+                      {r.bays > 1 ? ` · ${t('{n} bays', { n: r.bays })}` : ''}
                     </small>
                   </span>
                   <span className="league-bar" aria-hidden>
-                    <div style={{ width: `${Math.max(4, r.pct)}%`, background: COLOUR[t] }} />
+                    <div style={{ width: `${Math.max(4, r.pct)}%`, background: COLOUR[tn] }} />
                   </span>
-                  <span className={`pill ${t}`}>{r.pct}%</span>
+                  <span className={`pill ${tn}`}>{r.pct}%</span>
                 </button>
               </li>
             );

@@ -16,6 +16,8 @@ const LABEL: Record<string, string> = {
   basket_amazon: 'Sent basket to Amazon',
   offer_claim: 'Redeemed an offer (claim sent)',
   claim_review: 'Reviewed a claim',
+  language: 'Changed language',
+  rankings_open: 'Opened top sellers / NPD',
 };
 const PASS_KEY = 'shelfscan.usagePass';
 

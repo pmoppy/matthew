@@ -30,6 +30,8 @@ import {
   type Coupon,
 } from "./lib/coupons";
 import { OfferPopup } from "./components/OfferPopup";
+import { LanguageButton } from "./components/LanguagePicker";
+import { t } from "./lib/i18n";
 import { track } from "./lib/usage";
 import { trackOpen } from "./lib/usage";
 import {
@@ -313,8 +315,8 @@ export default function App() {
             <button
               className="coupon-btn"
               onClick={() => setCouponsOpen(true)}
-              aria-label={`Offers: ${coupons.length} coupons`}
-              title="Offers & coupons"
+              aria-label={t("Wholesale offers")}
+              title={t("Wholesale offers")}
             >
               <TicketPercent size={20} />
               <span className="coupon-badge">{coupons.length}</span>
@@ -323,8 +325,8 @@ export default function App() {
           <button
             className="theme-btn"
             onClick={() => setTheme(NEXT_THEME[theme])}
-            aria-label={`Theme: ${theme}. Tap to change`}
-            title="Light / dark mode"
+            aria-label={t("Light / dark mode")}
+            title={t("Light / dark mode")}
           >
             {theme === "light" ? (
               <Sun size={15} />
@@ -333,8 +335,11 @@ export default function App() {
             ) : (
               <Monitor size={15} />
             )}
-            {theme === "light" ? "Light" : theme === "dark" ? "Dark" : "Auto"}
+            <span className="theme-label">
+              {theme === "light" ? t("Light") : theme === "dark" ? t("Dark") : t("Auto")}
+            </span>
           </button>
+          <LanguageButton />
           {admin ? (
             <button
               className="status-pill admin"
@@ -360,7 +365,7 @@ export default function App() {
             </button>
           ) : library.state === "error" ? (
             <span className="status-pill">
-              <span className="status-dot" /> Offline
+              <span className="status-dot" /> {t("Offline")}
             </span>
           ) : null}
         </div>
@@ -368,13 +373,13 @@ export default function App() {
       {update && (
         <div className="update-banner">
           <span>
-            <b>New version available</b> (build {update.build})
+            <b>{t("New version available")}</b> ({t("build {n}", { n: update.build })})
           </span>
           <button
             className="btn primary"
             onClick={() => (window.location.href = update.url)}
           >
-            <Download size={16} /> Download
+            <Download size={16} /> {t("Download")}
           </button>
         </div>
       )}
@@ -390,6 +395,10 @@ export default function App() {
             backRef={scanBack}
             coupons={coupons}
             onOpenOffers={() => setCouponsOpen(true)}
+            onOpenOffer={(id) => {
+              setPreselect(id);
+              setCouponsOpen(true);
+            }}
           />
         )}
         {admin && tab === "catalog" && (
@@ -445,13 +454,13 @@ export default function App() {
         <button
           className="btn ghost signout"
           onClick={() => {
-            if (confirm("Sign out of ShelfScan on this device?")) {
+            if (confirm(t("Sign out of ShelfScan on this device?"))) {
               signOut();
               location.reload();
             }
           }}
         >
-          Signed in as {signedInAs() ?? "tester"} · Sign out
+          {t("Signed in as {name}", { name: signedInAs() ?? "tester" })} · {t("Sign out")}
         </button>
       )}
       {tab === "scan" && (

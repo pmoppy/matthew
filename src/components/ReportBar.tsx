@@ -6,6 +6,7 @@ import { shareReportPdf } from '../lib/report';
 import { shareText } from '../lib/shopping';
 import type { Facing } from '../lib/types';
 import { track } from '../lib/usage';
+import { t } from '../lib/i18n';
 
 interface Props {
   check: TopSellerCheck;
@@ -28,10 +29,10 @@ export function ReportBar({ check, slow, shots, productsFound, takenAt, store, o
     try {
       const r = await shareReportPdf({ store: store.trim() || undefined, takenAt, check, slow, shots, productsFound });
       track('pdf_report', store.trim() || undefined);
-      if (r === 'downloaded') setMsg('Report downloaded');
+      if (r === 'downloaded') setMsg(t('Report downloaded'));
     } catch (e) {
       console.error(e);
-      setMsg(`Couldn't create the report: ${(e as Error).message}`);
+      setMsg(t("Couldn't create the report: {error}", { error: (e as Error).message }));
     } finally {
       setBusy(false);
     }
@@ -56,10 +57,10 @@ export function ReportBar({ check, slow, shots, productsFound, takenAt, store, o
       <StorePicker value={store} onChange={onStoreChange} compact />
       <div className="report-actions">
         <button className="btn primary" onClick={pdf} disabled={busy}>
-          {busy ? <Loader2 size={16} className="spin" /> : <FileText size={16} />} PDF report
+          {busy ? <Loader2 size={16} className="spin" /> : <FileText size={16} />} {t('PDF report')}
         </button>
         <button className="btn" onClick={text} disabled={busy}>
-          <MessageSquareText size={16} /> Text summary
+          <MessageSquareText size={16} /> {t('Text summary')}
         </button>
       </div>
       {msg && <p className="muted small">{msg}</p>}

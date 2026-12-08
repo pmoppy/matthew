@@ -79,10 +79,10 @@ export async function libraryChanged(catalog: CatalogState, s: Settings): Promis
 export async function prepareModels(s: Settings, onProgress: (msg: string, frac: number) => void): Promise<void> {
   const emb = getEmbedder(s.embedderId);
   const jobs: { label: string; run: (p: (f: number) => void) => Promise<unknown> }[] = [];
-  if (s.detectorUrl) jobs.push({ label: 'product detector', run: (p) => getSession(s.detectorUrl, p) });
-  jobs.push({ label: 'recognition model', run: (p) => getSession(emb.url, p, emb.dataUrl) });
+  if (s.detectorUrl) jobs.push({ label: 'Downloading product detector', run: (p) => getSession(s.detectorUrl, p) });
+  jobs.push({ label: 'Downloading recognition model', run: (p) => getSession(emb.url, p, emb.dataUrl) });
   for (let i = 0; i < jobs.length; i++) {
-    await jobs[i].run((f) => onProgress(`Downloading ${jobs[i].label}`, (i + f) / jobs.length));
+    await jobs[i].run((f) => onProgress(jobs[i].label, (i + f) / jobs.length));
   }
 }
 

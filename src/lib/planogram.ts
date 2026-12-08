@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { ResolvedMedia } from './media';
 import { normName } from './sales';
 import type { Facing } from './types';
@@ -190,5 +191,5 @@ export function planogramView(pog: Planogram, r: PlanogramResult): (f: Facing) =
 }
 
 export function shelfLabel(shelves: number[]): string {
-  return shelves.length > 1 ? `Shelves ${shelves.join(' & ')}` : `Shelf ${shelves[0]}`;
+  return shelves.length > 1 ? t('Shelves {list}', { list: shelves.join(' & ') }) : t('Shelf {n}', { n: shelves[0] });
 }

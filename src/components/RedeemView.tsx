@@ -9,6 +9,7 @@ import { saveStore } from '../lib/stores';
 import type { Settings } from '../lib/types';
 import { track } from '../lib/usage';
 import { StorePicker } from './StorePicker';
+import { date, offerText, t, tMsg, tn } from '../lib/i18n';
 
 /** Draw the photo with the offer's product outlined in green. */
 function PhotoWithBoxes({ image, boxes }: { image: HTMLCanvasElement; boxes: number[][] }) {
@@ -79,15 +80,15 @@ export function RedeemView({
     setError(null);
     if (!catalog?.entries.length) {
       // Checked automatically as soon as the library is ready (see effect below).
-      setProgress('Getting the product library ready…');
+      setProgress(t('Getting the product library ready…'));
       setWaiting(true);
       return;
     }
-    setProgress('Checking the shelf…');
+    setProgress(t('Checking the shelf…'));
     try {
-      setDet(await detectOffer(img, c, catalog, sales, settings, (m) => setProgress(m)));
+      setDet(await detectOffer(img, c, catalog, sales, settings, (m) => setProgress(tMsg(m))));
     } catch (e) {
-      setError(`Couldn't check the photo: ${(e as Error).message}`);
+      setError(t("Couldn't check the photo: {error}", { error: (e as Error).message }));
     } finally {
       setProgress(null);
     }
@@ -101,7 +102,7 @@ export function RedeemView({
       setTakenAt(Date.now());
       await run(img, coupon);
     } catch (e) {
-      setError(`Could not open that photo: ${(e as Error).message}`);
+      setError(t('Could not open that image: {error}', { error: (e as Error).message }));
     }
   };
 
@@ -115,7 +116,7 @@ export function RedeemView({
   const submit = async () => {
     if (!image || !det || !store.trim()) return;
     if (!hasClaimConsent()) {
-      if (!confirm('Your shelf photo will be sent to ShelfScan so we can check your claim. Shelf scans stay on your phone as before. Continue?')) return;
+      if (!confirm(t('Your shelf photo will be sent to ShelfScan so we can check your claim. Shelf scans stay on your phone as before. Continue?'))) return;
       giveClaimConsent();
     }
     setSending(true);
@@ -133,36 +134,36 @@ export function RedeemView({
   };
 
   return (
-    <div className="cp-screen redeem" role="dialog" aria-label="Redeem offer">
+    <div className="cp-screen redeem" role="dialog" aria-label={t('Redeem offer')}>
       <header className="cp-head">
-        <button className="btn ghost icon-only" onClick={onClose} aria-label="Back">
-          <ArrowLeft size={20} />
+        <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Back')}>
+          <ArrowLeft size={20} className="flip-rtl" />
         </button>
-        <h2 className="tool-title">Redeem offer</h2>
+        <h2 className="tool-title">{t('Redeem offer')}</h2>
       </header>
       <div className="cp-body redeem-body">
-        <h3 className="redeem-step">1 · Offer</h3>
+        <h3 className="redeem-step">1 · {t('Offer')}</h3>
         <label className="redeem-offer">
           <span className="coupon-img small">{coupon.imageUrl ? <img src={coupon.imageUrl} alt="" /> : null}</span>
           <span className="redeem-offer-text">
             <b>{coupon.product}</b>
             <small>
-              {coupon.offer} · {money(coupon.saving)} when approved
+              {offerText(coupon.offer)} · {t('{amount} when approved', { amount: money(coupon.saving) })}
             </small>
           </span>
-          <select value={coupon.id} onChange={(e) => changeOffer(e.target.value)} aria-label="Change offer">
+          <select value={coupon.id} onChange={(e) => changeOffer(e.target.value)} aria-label={t('Change offer')}>
             {coupons.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.brand}: {c.offer}
+                {c.brand}: {offerText(c.offer)}
               </option>
             ))}
           </select>
-          <span className="redeem-change">Change</span>
+          <span className="redeem-change">{t('Change')}</span>
         </label>
 
         {!initialStore && (
           <>
-            <h3 className="redeem-step">Store</h3>
+            <h3 className="redeem-step">{t('Store')}</h3>
             <StorePicker
               value={store}
               onChange={(v) => {
@@ -174,7 +175,7 @@ export function RedeemView({
           </>
         )}
 
-        <h3 className="redeem-step">2 · Photo of the shelf</h3>
+        <h3 className="redeem-step">2 · {t('Photo of the shelf')}</h3>
         <input
           ref={camRef}
           type="file"
@@ -189,18 +190,18 @@ export function RedeemView({
         {!image ? (
           <button className="redeem-shoot" onClick={() => camRef.current?.click()}>
             <Camera size={28} />
-            <b>Take a photo of the shelf</b>
-            <small>Show the {coupon.brand} product clearly, front-on</small>
+            <b>{t('Take a photo of the shelf')}</b>
+            <small>{t('Show the {brand} product clearly, front-on', { brand: coupon.brand })}</small>
           </button>
         ) : (
           <div className="card redeem-card">
             <PhotoWithBoxes image={image} boxes={det?.boxes ?? []} />
             <div className="redeem-meta">
               <span className="muted small">
-                {store || 'No store'} · {new Date(takenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {store || t('No store')} · {date(takenAt, { hour: '2-digit', minute: '2-digit' })}
               </span>
               <button className="btn ghost" onClick={() => camRef.current?.click()} disabled={!!progress || sending}>
-                <RotateCcw size={15} /> Retake
+                <RotateCcw size={15} /> {t('Retake')}
               </button>
             </div>
           </div>
@@ -216,18 +217,16 @@ export function RedeemView({
             <div className="redeem-result ok">
               <CheckCircle2 size={20} />
               <span>
-                <b>{coupon.product} spotted on shelf</b>
-                <small>
-                  {det.facings} facing{det.facings > 1 ? 's' : ''} found, outlined in green. We'll check your photo.
-                </small>
+                <b>{t('{product} spotted on shelf', { product: coupon.product })}</b>
+                <small>{tn(det.facings, "{n} facing found, outlined in green. We'll check your photo.", "{n} facings found, outlined in green. We'll check your photo.")}</small>
               </span>
             </div>
           ) : (
             <div className="redeem-result warn">
               <CircleAlert size={20} />
               <span>
-                <b>We couldn't spot {coupon.product}</b>
-                <small>Retake closer and front-on, or send it anyway and we'll check by eye.</small>
+                <b>{t("We couldn't spot {product}", { product: coupon.product })}</b>
+                <small>{t("Retake closer and front-on, or send it anyway and we'll check by eye.")}</small>
               </span>
             </div>
           ))}
@@ -235,10 +234,11 @@ export function RedeemView({
         {error && <div className="notice error">{error}</div>}
 
         <button className="btn primary full redeem-submit" onClick={submit} disabled={!image || !det || !store.trim() || sending || !!progress}>
-          {sending ? <Loader2 size={18} className="spin" /> : <Send size={18} />} Submit claim
+          {sending ? <Loader2 size={18} className="spin" /> : <Send size={18} />} {t('Submit claim')}
         </button>
         <p className="muted small cp-note">
-          {!store.trim() ? 'Pick your store first. ' : ''}You'll see it under My claims as Pending until we approve it.
+          {!store.trim() ? `${t('Pick your store first.')} ` : ''}
+          {t("You'll see it under My claims as Pending until we approve it.")}
         </p>
       </div>
     </div>

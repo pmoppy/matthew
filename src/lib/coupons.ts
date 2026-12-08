@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { join, sources } from './media';
+import { lang, num, t } from './i18n';
 
 /**
  * Retailer coupons: wholesaler offers (e.g. "buy 2 cases of Monster, save £5")
@@ -35,6 +36,8 @@ export interface Coupon {
   amazon?: { asin: string; perCase?: number; pack?: string };
   /** The offer to promote in the pop-up when the app opens. */
   popup?: boolean;
+  /** Translated wording per language code, e.g. { "pl": { "title": "…" } }. Product names stay in English. */
+  i18n?: Record<string, { title?: string }>;
   imageUrl?: string;
 }
 
@@ -221,7 +224,17 @@ export function ordinal(n: number): string {
 /** Only shown when it reassures: a top-20 seller in its category. */
 export function bestSellerText(b?: BestSeller): string | null {
   if (!b || !(b.rank > 0) || b.rank > 20) return null;
-  return `${ordinal(b.rank)} best seller${b.category ? ` in ${b.category}` : ''}`;
+  if (lang().code === 'en') return `${ordinal(b.rank)} best seller${b.category ? ` in ${b.category}` : ''}`;
+  return b.category ? t('No. {n} best seller in {category}', { n: b.rank, category: t(b.category) }) : t('No. {n} best seller', { n: b.rank });
+}
+
+/** The offer's title in the app language when the feed has one, otherwise English. */
+export function couponTitle(c: Coupon): string {
+  const code = lang().code;
+  if (code === 'en') return c.title;
+  // Titles are English sentences ("Buy 4 boxes of …"). Without a translation in the feed, show the
+  // product name alone: the minimum and pack size appear translated on the line below.
+  return c.i18n?.[code]?.title || c.product || c.title;
 }
 
 /**
@@ -246,7 +259,11 @@ export function amazonBasketUrl(lines: BasketLine[]): { url: string; count: numb
   return { url: `https://www.amazon.co.uk/gp/aws/cart/add.html?${params.join('&')}`, count: n, missing };
 }
 
-export const money = (n: number) => `£${n.toFixed(2)}`;
+/** £ with pence, in the app's number format ("£4.50", Polish "4,50 £"). */
+export const money = (n: number) =>
+  lang().code === 'pl' ? `${num(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0£` : `£${n.toFixed(2)}`;
+/** Orders go to the wholesaler in English. */
+const moneyEn = (n: number) => `£${n.toFixed(2)}`;
 
 /** Plain-text order to send to the wholesaler (share sheet / clipboard). */
 export function orderText(lines: BasketLine[], store?: string): string {
@@ -256,11 +273,23 @@ export function orderText(lines: BasketLine[], store?: string): string {
     '',
     ...lines.map(
       (l) =>
-        `${l.cases} x ${l.coupon.product} (${l.coupon.pack}) ${money(l.cost)}${l.saving ? `  coupon "${l.coupon.offer}": -${money(l.saving)}` : ''}`,
+        `${l.cases} x ${l.coupon.product} (${l.coupon.pack}) ${moneyEn(l.cost)}${l.saving ? `  coupon "${l.coupon.offer}": -${moneyEn(l.saving)}` : ''}`,
     ),
     '',
-    `Subtotal ${money(t.subtotal)}`,
-    `Coupon savings -${money(t.savings)}`,
-    `Total ${money(t.total)}`,
+    `Subtotal ${moneyEn(t.subtotal)}`,
+    `Coupon savings -${moneyEn(t.savings)}`,
+    `Total ${moneyEn(t.total)}`,
   ].join('\n');
+}
+
+/** The offer for a product, if there is one (its name or one of the offer's match names, ignoring '&'/'and'). */
+export function offerForProduct(product: string, offers: Coupon[]): Coupon | undefined {
+  const key = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/&|\band\b/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const p = key(product);
+  return offers.find((o) => [o.product, ...(o.match ?? [])].some((m) => key(m) === p));
 }

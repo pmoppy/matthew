@@ -17,6 +17,7 @@ import { planogramsFrom, shelfLabel, type Planogram, type PlanogramResult } from
 import type { ShoppingList } from '../lib/shopping';
 import { Viewer } from './MediaHub';
 import { Section } from './Recommendations';
+import { t, tn } from '../lib/i18n';
 
 /** Planograms published in the media hub that the app can check a bay against. */
 export function usePlanograms(libraryBase: string): Planogram[] {
@@ -47,19 +48,19 @@ export function PlanogramPicker({
   const [chosen, setChosen] = useState<Planogram | null>(planograms.length === 1 ? planograms[0] : null);
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-label="Check against a planogram" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-label={t('Check against a planogram')} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
         <div className="pog-sheet-head">
-          <h3>Check against a planogram</h3>
-          <button className="btn ghost icon-only" onClick={onClose} aria-label="Close">
+          <h3>{t('Check against a planogram')}</h3>
+          <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Close')}>
             <X size={18} />
           </button>
         </div>
         {!planograms.length ? (
-          <p className="muted">No planograms have been published yet. They appear here when one is added to the media hub.</p>
+          <p className="muted">{t('No planograms have been published yet. They appear here when one is added to the media hub.')}</p>
         ) : (
           <>
-            <p className="muted small">{source ? 'Which planogram is this bay?' : '1. Choose the planogram for this bay'}</p>
+            <p className="muted small">{source ? t('Which planogram is this bay?') : `1. ${t('Choose the planogram for this bay')}`}</p>
             <ul className="pog-choices">
               {planograms.map((p) => (
                 <li key={p.id}>
@@ -68,21 +69,21 @@ export function PlanogramPicker({
                     <span>
                       <b>{p.title}</b>
                       <small>
-                        {p.lines.length} products · {p.lines.reduce((n, l) => n + l.facings, 0)} facings
+                        {tn(p.lines.length, '{n} product', '{n} products')} · {facingsText(p.lines.reduce((n, l) => n + l.facings, 0))}
                       </small>
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
-            {!source && <p className="muted small">2. Photograph the whole bay</p>}
+            {!source && <p className="muted small">2. {t('Photograph the whole bay')}</p>}
             {!source && (
             <div className="row">
               <button className="btn primary grow" disabled={!chosen} onClick={() => chosen && onPick(chosen, 'camera')}>
-                <Camera size={18} /> Take photo
+                <Camera size={18} /> {t('Take photo')}
               </button>
               <button className="btn grow" disabled={!chosen} onClick={() => chosen && onPick(chosen, 'upload')}>
-                <ImageUp size={18} /> Upload
+                <ImageUp size={18} /> {t('Upload')}
               </button>
             </div>
             )}
@@ -94,7 +95,7 @@ export function PlanogramPicker({
 }
 
 function facingsText(n: number) {
-  return `${n} facing${n === 1 ? '' : 's'}`;
+  return tn(n, '{n} facing', '{n} facings');
 }
 
 /** Result of a planogram check, shown above the top-seller panel. */
@@ -137,11 +138,11 @@ export function PlanogramPanel({
           <LayoutGrid size={22} />
         </div>
         <div>
-          <div className="ts-title">{r.expected ? `Planogram ${pct}% in place` : "Can't check this planogram yet"}</div>
+          <div className="ts-title">{r.expected ? t('Planogram {pct}% in place', { pct }) : t("Can't check this planogram yet")}</div>
           <div className="ts-sub">
             {r.expected
-              ? `${r.placed} of ${r.expected} facings match ${pog.title}`
-              : 'None of its products are in the product library yet.'}
+              ? t('{placed} of {expected} facings match {title}', { placed: r.placed, expected: r.expected, title: pog.title })
+              : t('None of its products are in the product library yet.')}
           </div>
         </div>
         {r.expected > 0 && (
@@ -158,11 +159,11 @@ export function PlanogramPanel({
 
       <div className="row wrap">
         <button className="btn grow" onClick={() => setViewing(true)}>
-          <LayoutGrid size={18} /> View planogram
+          <LayoutGrid size={18} /> {t('View planogram')}
         </button>
         {toAdd.length > 0 && (
           <button className="btn grow" disabled={allListed} onClick={() => list.add(r.missing.map((m) => ({ name: m.product })))}>
-            <ListPlus size={18} /> {allListed ? 'On shopping list' : `Add ${toAdd.length} missing to list`}
+            <ListPlus size={18} /> {allListed ? t('On shopping list') : t('Add {n} missing to list', { n: toAdd.length })}
           </button>
         )}
       </div>
@@ -171,7 +172,7 @@ export function PlanogramPanel({
         <Section
           tone="bad"
           icon={<AlertTriangle size={16} />}
-          label={`${r.missing.length} missing`}
+          label={t('{n} missing', { n: r.missing.length })}
           preview={r.missing.map((m) => m.product)}
         >
           <ul className="ts-list">
@@ -180,7 +181,7 @@ export function PlanogramPanel({
                 <span className="ts-name">
                   {m.product}
                   <small>
-                    {shelfLabel(m.shelves)} · {facingsText(m.expected)} expected
+                    {shelfLabel(m.shelves)} · {t('{facings} expected', { facings: facingsText(m.expected) })}
                   </small>
                 </span>
                 <span className="pill bad">0/{m.expected}</span>
@@ -194,7 +195,7 @@ export function PlanogramPanel({
         <Section
           tone="warn"
           icon={<ArrowLeftRight size={16} />}
-          label={`${r.short.length} short on facings`}
+          label={t('{n} short on facings', { n: r.short.length })}
           preview={r.short.map((m) => m.product)}
         >
           <ul className="ts-list">
@@ -203,7 +204,7 @@ export function PlanogramPanel({
                 <span className="ts-name">
                   {m.product}
                   <small>
-                    {shelfLabel(m.shelves)} · needs {m.expected - m.found} more
+                    {shelfLabel(m.shelves)} · {t('needs {n} more', { n: m.expected - m.found })}
                   </small>
                 </span>
                 <span className="pill warn">
@@ -214,7 +215,7 @@ export function PlanogramPanel({
           </ul>
           {onShow && (
             <button className="btn ghost full" onClick={() => onShow('pog_short')}>
-              Show them on the photo (blue)
+              {t('Show them on the photo (blue)')}
             </button>
           )}
         </Section>
@@ -224,21 +225,21 @@ export function PlanogramPanel({
         <Section
           tone="warn"
           icon={<CircleHelp size={16} />}
-          label={`${r.toCheck.length} to check`}
+          label={t('{n} to check', { n: r.toCheck.length })}
           preview={r.toCheck.map((m) => m.product)}
         >
-          <div className="ts-subhead">Couldn't confirm. One of the amber boxes might be it</div>
+          <div className="ts-subhead">{t("Couldn't confirm. One of the amber boxes might be it")}</div>
           <ul className="ts-list">
             {r.toCheck.map((m) => (
               <li key={m.product}>
                 <span className="ts-name">
                   {m.product}
                   <small>
-                    {shelfLabel(m.shelves)} · {facingsText(m.expected)} expected
+                    {shelfLabel(m.shelves)} · {t('{facings} expected', { facings: facingsText(m.expected) })}
                   </small>
                 </span>
                 <button className="pill warn" onClick={onShowUnsure}>
-                  Check
+                  {t('Check')}
                 </button>
               </li>
             ))}
@@ -250,10 +251,10 @@ export function PlanogramPanel({
         <Section
           tone="slow"
           icon={<PackagePlus size={16} />}
-          label={`${r.extra.length} not on the planogram`}
+          label={t('{n} not on the planogram', { n: r.extra.length })}
           preview={r.extra.map((m) => m.product)}
         >
-          <div className="ts-subhead slow">On the shelf but not in this planogram. These facings could go to missing lines.</div>
+          <div className="ts-subhead slow">{t('On the shelf but not in this planogram. These facings could go to missing lines.')}</div>
           <ul className="ts-list">
             {r.extra.map((m) => (
               <li key={m.product}>
@@ -264,14 +265,14 @@ export function PlanogramPanel({
           </ul>
           {onShow && (
             <button className="btn ghost full" onClick={() => onShow('pog_off')}>
-              Show them on the photo (red)
+              {t('Show them on the photo (red)')}
             </button>
           )}
         </Section>
       )}
 
       {r.ok.length > 0 && (
-        <Section tone="good" icon={<CheckCircle2 size={16} />} label={`${r.ok.length} in place`} preview={r.ok.map((m) => m.product)}>
+        <Section tone="good" icon={<CheckCircle2 size={16} />} label={t('{n} in place', { n: r.ok.length })} preview={r.ok.map((m) => m.product)}>
           <ul className="ts-list present">
             {r.ok.map((m) => (
               <li key={m.product}>
@@ -287,7 +288,7 @@ export function PlanogramPanel({
           </ul>
           {onShow && (
             <button className="btn ghost full" onClick={() => onShow('pog_ok')}>
-              Show them on the photo (green)
+              {t('Show them on the photo (green)')}
             </button>
           )}
         </Section>
@@ -297,10 +298,10 @@ export function PlanogramPanel({
         <Section
           tone="slow"
           icon={<PackageX size={16} />}
-          label={`${r.uncheckable.length} can't be checked yet`}
+          label={t("{n} can't be checked yet", { n: r.uncheckable.length })}
           preview={r.uncheckable.map((m) => m.product)}
         >
-          <div className="ts-subhead slow">No photos of these in the product library yet, so check them by eye.</div>
+          <div className="ts-subhead slow">{t('No photos of these in the product library yet, so check them by eye.')}</div>
           <ul className="ts-list">
             {r.uncheckable.map((m) => (
               <li key={m.product}>

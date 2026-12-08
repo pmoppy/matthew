@@ -1,4 +1,5 @@
 import { Check, ListChecks, Share2, Trash2, X } from 'lucide-react';
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import { CardHead, useOpen } from './CardHead';
 import { shareList, type ShoppingList } from '../lib/shopping';
@@ -20,8 +21,8 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
             <ListChecks size={20} />
           </span>
           <div>
-            <h3>Shopping list</h3>
-            <p className="muted small">Missing top sellers you add after a scan will appear here.</p>
+            <h3>{t('Shopping list')}</h3>
+            <p className="muted small">{t('Missing top sellers you add after a scan will appear here.')}</p>
           </div>
         </div>
       </section>
@@ -30,8 +31,8 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
 
   const share = async () => {
     const r = await shareList(list.items);
-    if (r === 'copied') setToast('Copied to clipboard');
-    else if (r === 'failed') setToast("Couldn't share the list");
+    if (r === 'copied') setToast(t('Copied to clipboard'));
+    else if (r === 'failed') setToast(t("Couldn't share the list"));
     if (r !== 'shared') setTimeout(() => setToast(null), 2500);
   };
 
@@ -39,20 +40,20 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
     <section className="card shop">
       {page ? (
         <div className="page-actions">
-          <span className="muted small">{`${open} to get${done ? ` · ${done} done` : ''}`}</span>
+          <span className="muted small">{`${t('{n} to get', { n: open })}${done ? ` · ${t('{n} done', { n: done })}` : ''}`}</span>
           <button className="btn ghost" onClick={share}>
-            <Share2 size={16} /> Share list
+            <Share2 size={16} /> {t('Share list')}
           </button>
         </div>
       ) : (
       <CardHead
         icon={<ListChecks size={20} />}
-        title="Shopping list"
+        title={t('Shopping list')}
         open={expanded}
         onToggle={toggle}
         sub={`${open} to get${done ? ` · ${done} done` : ''}`}
         extra={
-          <button className="btn ghost icon-only" onClick={share} aria-label="Share list" title="Share list">
+          <button className="btn ghost icon-only" onClick={share} aria-label={t('Share list')} title={t('Share list')}>
             <Share2 size={18} />
           </button>
         }
@@ -63,14 +64,14 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
           <ul className="shop-list">
             {list.items.map((i) => (
               <li key={i.id} className={i.done ? 'done' : ''}>
-                <button className="shop-check" onClick={() => list.toggle(i.id)} aria-label={i.done ? 'Mark as not done' : 'Mark as done'}>
+                <button className="shop-check" onClick={() => list.toggle(i.id)} aria-label={i.done ? t('Mark as not done') : t('Mark as done')}>
                   {i.done && <Check size={14} strokeWidth={3} />}
                 </button>
                 <span className="shop-name" onClick={() => list.toggle(i.id)}>
                   {i.name}
-                  {i.category && <small>{i.category}</small>}
+                  {i.category && <small>{t(i.category)}</small>}
                 </span>
-                <button className="shop-remove" onClick={() => list.remove(i.name)} aria-label={`Remove ${i.name}`}>
+                <button className="shop-remove" onClick={() => list.remove(i.name)} aria-label={t('Remove')}>
                   <X size={16} />
                 </button>
               </li>
@@ -79,16 +80,16 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
           <div className="row wrap">
             {done > 0 && (
               <button className="btn ghost" onClick={list.clearDone}>
-                <Check size={16} /> Clear done
+                <Check size={16} /> {t('Clear done')}
               </button>
             )}
             <button
               className="btn ghost"
               onClick={() => {
-                if (confirm('Clear the whole shopping list?')) list.clearAll();
+                if (confirm(t('Clear the whole shopping list?'))) list.clearAll();
               }}
             >
-              <Trash2 size={16} /> Clear all
+              <Trash2 size={16} /> {t('Clear all')}
             </button>
           </div>
         </>

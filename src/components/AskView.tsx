@@ -6,7 +6,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Coupon } from "../lib/coupons";
+import { offerForProduct as offerFor, type Coupon } from "../lib/coupons";
 import {
   answer,
   loadSales,
@@ -24,20 +24,6 @@ function Change({ c }: { c: number | null }) {
     <span
       className={c >= 0 ? "ask-up" : "ask-down"}
     >{`${c >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(c * 100))}%`}</span>
-  );
-}
-
-/** The offer for a product, if there is one (matched on its name or the offer's match names). */
-function offerFor(product: string, offers: Coupon[]) {
-  const key = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/&|\band\b/g, " ")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  const p = key(product);
-  return offers.find((o) =>
-    [o.product, ...(o.match ?? [])].some((m) => key(m) === p),
   );
 }
 

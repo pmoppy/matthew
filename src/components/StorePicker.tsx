@@ -1,6 +1,7 @@
 import { Store } from 'lucide-react';
 import { useState } from 'react';
 import { STORES } from '../lib/stores';
+import { t } from '../lib/i18n';
 
 const OTHER = '__other__';
 
@@ -13,7 +14,7 @@ export function StorePicker({ value, onChange, compact = false }: { value: strin
     <div className={`store-picker ${compact ? 'compact' : ''}`}>
       <Store size={18} className="store-icon" />
       <div className="store-fields">
-        {!compact && <span className="store-label">Store</span>}
+        {!compact && <span className="store-label">{t('Store')}</span>}
         <select
           className="input store-select"
           value={typing ? OTHER : known ? value : ''}
@@ -27,18 +28,18 @@ export function StorePicker({ value, onChange, compact = false }: { value: strin
               onChange(v);
             }
           }}
-          aria-label="Store"
+          aria-label={t('Store')}
         >
-          <option value="">Select a store…</option>
+          <option value="">{t('Select a store…')}</option>
           {STORES.map((s) => (
             <option key={s} value={s}>
               {s}
             </option>
           ))}
-          <option value={OTHER}>Other (type a name)…</option>
+          <option value={OTHER}>{t('Other (type a name)…')}</option>
         </select>
         {typing && (
-          <input className="input" placeholder="Store name" value={value} autoFocus onChange={(e) => onChange(e.target.value)} />
+          <input className="input" placeholder={t('Store name')} value={value} autoFocus onChange={(e) => onChange(e.target.value)} />
         )}
       </div>
     </div>

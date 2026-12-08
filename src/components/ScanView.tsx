@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, History as HistoryIcon, ListChecks, TicketPercent, Video, Hand, ImageUp, ImagePlus, LayoutGrid, Loader2, Maximize, RotateCcw, ScanLine, Sun, X } from 'lucide-react';
+import { Camera, ChevronRight, History as HistoryIcon, ListChecks, TicketPercent, Video, Hand, ImageUp, ImagePlus, LayoutGrid, Loader2, Maximize, RotateCcw, ScanLine, Sparkles, Sun, Trophy, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analyseShelf, type AnalysisResult } from '../lib/analyse';
 import { addCorrection, type CatalogState } from '../lib/catalog';
@@ -18,7 +18,7 @@ import { MediaHub } from './MediaHub';
 import { ToolPage } from './ToolPage';
 import { fetchMedia, seenIds } from '../lib/media';
 import { signedInAs } from '../lib/auth';
-import { money, type Coupon } from '../lib/coupons';
+import type { Coupon } from '../lib/coupons';
 import { track } from '../lib/usage';
 import { PlanogramPanel, PlanogramPicker, usePlanograms } from './PlanogramPanel';
 import { comparePlanogram, planogramView, type Planogram } from '../lib/planogram';
@@ -27,6 +27,9 @@ import { ReportBar } from './ReportBar';
 import { StorePicker } from './StorePicker';
 import { logChange } from '../lib/changelog';
 import { loadStore, saveStore } from '../lib/stores';
+import { date, gbp, t, tMsg, tn } from '../lib/i18n';
+import { topNpd, topSellers } from '../lib/rankings';
+import { RankingsView, useRankings } from './RankingsView';
 import { listScans, loadScan, saveScan, type ScanRow } from '../lib/history';
 
 export interface LibraryStatus {
@@ -47,13 +50,15 @@ interface Props {
   /** Wholesale offers, shown as a pill on the home screen. */
   coupons?: Coupon[];
   onOpenOffers?: () => void;
+  /** Open the offers page at one offer (from Top sellers / Top NPD). */
+  onOpenOffer?: (id: string) => void;
 }
 
 function greeting(): string {
   const h = new Date().getHours();
   const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const name = (signedInAs() ?? '').trim();
-  return name ? `${part}, ${name.charAt(0).toUpperCase()}${name.slice(1)}` : part;
+  return name ? t(`${part}, {name}`, { name: `${name.charAt(0).toUpperCase()}${name.slice(1)}` }) : t(part);
 }
 
 const ALL_STATUSES: Status[] = ['top', 'delist', 'core', 'nodata', 'pog_ok', 'pog_short', 'pog_off', 'unsure', 'unknown', 'gap'];
@@ -66,7 +71,7 @@ interface Shot {
   facings: Facing[];
 }
 
-export function ScanView({ settings, catalog, setCatalog, sales, library, list, backRef, coupons = [], onOpenOffers }: Props) {
+export function ScanView({ settings, catalog, setCatalog, sales, library, list, backRef, coupons = [], onOpenOffers, onOpenOffer }: Props) {
   const camRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const addCamRef = useRef<HTMLInputElement>(null);
@@ -78,7 +83,14 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
   const [pog, setPog] = useState<Planogram | null>(null);
   const [pickerSource, setPickerSource] = useState<'camera' | 'upload' | null>(null);
   /** Home-screen tool open on its own screen. */
-  const [tool, setTool] = useState<'media' | 'list' | 'history' | null>(null);
+  const [tool, setTool] = useState<'media' | 'list' | 'history' | 'top' | 'npd' | null>(null);
+  const rankings = useRankings(catalogSource(settings));
+  const sellThumbs = useMemo(() => {
+    const d = rankings.data;
+    if (!d) return { top: [], npd: [] };
+    const imgs = (rs: { imageUrl?: string }[]) => rs.map((r) => r.imageUrl).filter((u): u is string => !!u);
+    return { top: imgs(topSellers(d, d.categories[0] ?? '', 'ytd', 3)), npd: imgs(topNpd(d, '', 'rate', 3)) };
+  }, [rankings.data]);
   const [toolInfo, setToolInfo] = useState({ media: 0, mediaNew: 0, scans: 0 });
   const listOpen = list.items.filter((i) => !i.done).length;
   const planograms = usePlanograms(catalogSource(settings));
@@ -223,7 +235,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
   const onFile = async (file: File | undefined | null, add = false) => {
     if (!file) return;
     if (file.type && !file.type.startsWith('image/')) {
-      setError('That file is not an image. Choose a JPG, PNG or HEIC photo.');
+      setError(t('That file is not an image. Choose a JPG, PNG or HEIC photo.'));
       return;
     }
     setError(null);
@@ -248,7 +260,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
         else setWaiting(true);
       }
     } catch (e) {
-      setError(`Could not open that image: ${(e as Error).message}`);
+      setError(t('Could not open that image: {error}', { error: (e as Error).message }));
     }
   };
 
@@ -274,9 +286,9 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
   const run = async (img = image, idx = active) => {
     if (!img) return;
     setError(null);
-    setProgress({ msg: 'Starting…', frac: 0 });
+    setProgress({ msg: t('Starting…'), frac: 0 });
     try {
-      const r = await analyseShelf(img, catalog, sales, settings, (msg, frac) => setProgress({ msg, frac }));
+      const r = await analyseShelf(img, catalog, sales, settings, (msg, frac) => setProgress({ msg: tMsg(msg), frac }));
       patchShot(idx, () => ({ result: r, facings: r.facings }));
     } catch (e) {
       console.error(e);
@@ -555,17 +567,17 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                 <TicketPercent size={22} />
               </span>
               <span className="offers-pill-text">
-                <b>Wholesale offers</b>
+                <b>{t('Wholesale offers')}</b>
                 <small>
-                  {coupons.length} deal{coupons.length > 1 ? 's' : ''} · {money(coupons.reduce((n, c) => n + c.saving, 0))} to claim
+                  {tn(coupons.length, '{n} deal', '{n} deals')} · {t('{amount} to claim', { amount: gbp(coupons.reduce((n, c) => n + c.saving, 0)) })}
                 </small>
               </span>
               <span className="offers-pill-count">{coupons.length}</span>
-              <ChevronRight size={18} />
+              <ChevronRight size={18} className="flip-rtl" />
             </button>
           )}
 
-          <h2 className="home-label">Check a shelf</h2>
+          <h2 className="home-label">{t('Check a shelf')}</h2>
 
           <section className={`card check-card ${dragging ? 'dragging' : ''}`}>
             <div className="check-head">
@@ -573,8 +585,8 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                 <ScanLine size={20} />
               </span>
               <div>
-                <h3>Top-seller check</h3>
-                <p className="muted small">Which best sellers are missing</p>
+                <h3>{t('Top-seller check')}</h3>
+                <p className="muted small">{t('Which best sellers are missing')}</p>
               </div>
             </div>
             <div className="check-btns">
@@ -585,7 +597,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                   camRef.current?.click();
                 }}
               >
-                <Camera size={18} /> Take photo
+                <Camera size={18} /> {t('Take photo')}
               </button>
               <button
                 className="check-btn"
@@ -594,7 +606,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                   uploadRef.current?.click();
                 }}
               >
-                <ImageUp size={18} /> Upload
+                <ImageUp size={18} /> {t('Upload')}
               </button>
             </div>
           </section>
@@ -605,16 +617,16 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                 <LayoutGrid size={20} />
               </span>
               <div>
-                <h3>Planogram check</h3>
-                <p className="muted small">Compare a bay with its planogram</p>
+                <h3>{t('Planogram check')}</h3>
+                <p className="muted small">{t('Compare a bay with its planogram')}</p>
               </div>
             </div>
             <div className="check-btns">
               <button className="check-btn primary" onClick={() => setPickerSource('camera')}>
-                <Camera size={18} /> Take photo
+                <Camera size={18} /> {t('Take photo')}
               </button>
               <button className="check-btn" onClick={() => setPickerSource('upload')}>
-                <ImageUp size={18} /> Upload
+                <ImageUp size={18} /> {t('Upload')}
               </button>
             </div>
           </section>
@@ -635,73 +647,115 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
             <div className="card progress soft">
               <div className="progress-head">
                 <Loader2 size={18} className="spin" />
-                <span>{catalog ? (library.msg ?? 'Updating product library') : 'Getting ready for first use…'}</span>
+                <span>{catalog ? tMsg(library.msg ?? 'Updating product library') : t('Getting ready for first use…')}</span>
                 <span className="muted">{Math.round((library.frac ?? 0) * 100)}%</span>
               </div>
               <div className="bar">
                 <div style={{ width: `${Math.round((library.frac ?? 0) * 100)}%` }} />
               </div>
-              <p className="muted small">One-off download of the recognition models. After this the app works offline.</p>
+              <p className="muted small">{t('One-off download of the recognition models. After this the app works offline.')}</p>
             </div>
           )}
 
+          <h2 className="home-label">{t("What's selling")}</h2>
+          <div className="sell-grid">
+            <button
+              className="sell-tile"
+              onClick={() => {
+                setTool('top');
+                track('rankings_open', 'top sellers');
+              }}
+            >
+              <span className="shop-icon">
+                <Trophy size={20} />
+              </span>
+              <b>{t('Top sellers')}</b>
+              <small>{t('Top 20 by category · year to date')}</small>
+              {sellThumbs.top.length > 0 && (
+                <span className="sell-thumbs">
+                  {sellThumbs.top.map((u) => (
+                    <img key={u} src={u} alt="" />
+                  ))}
+                </span>
+              )}
+            </button>
+            <button
+              className="sell-tile npd"
+              onClick={() => {
+                setTool('npd');
+                track('rankings_open', 'NPD');
+              }}
+            >
+              <span className="shop-icon">
+                <Sparkles size={20} />
+              </span>
+              <b>{t('Top NPD')}</b>
+              <small>{t('Best new launches right now')}</small>
+              {sellThumbs.npd.length > 0 && (
+                <span className="sell-thumbs">
+                  {sellThumbs.npd.map((u) => (
+                    <img key={u} src={u} alt="" />
+                  ))}
+                </span>
+              )}
+            </button>
+          </div>
+
           <StoreLeague onOpen={openScan} refreshKey={historyKey} />
 
-          <h2 className="home-label">Your tools</h2>
+          <h2 className="home-label">{t('Your tools')}</h2>
           <div className="tool-grid">
             <button className="tool-tile" onClick={() => setTool('media')}>
               <span className="shop-icon">
                 <Video size={20} />
               </span>
-              <b>Media hub</b>
-              <small>{toolInfo.mediaNew ? `${toolInfo.mediaNew} new` : `${toolInfo.media} item${toolInfo.media === 1 ? '' : 's'}`}</small>
+              <b>{t('Media hub')}</b>
+              <small>{toolInfo.mediaNew ? t('{n} new', { n: toolInfo.mediaNew }) : tn(toolInfo.media, '{n} item', '{n} items')}</small>
             </button>
             <button className="tool-tile" onClick={() => setTool('list')}>
               <span className="shop-icon">
                 <ListChecks size={20} />
               </span>
-              <b>Shopping list</b>
-              <small>{listOpen ? `${listOpen} to get` : 'Empty'}</small>
+              <b>{t('Shopping list')}</b>
+              <small>{listOpen ? t('{n} to get', { n: listOpen }) : t('Empty')}</small>
             </button>
             <button className="tool-tile" onClick={() => setTool('history')}>
               <span className="shop-icon">
                 <HistoryIcon size={20} />
               </span>
-              <b>History</b>
-              <small>
-                {toolInfo.scans} scan{toolInfo.scans === 1 ? '' : 's'}
-              </small>
+              <b>{t('History')}</b>
+              <small>{tn(toolInfo.scans, '{n} scan', '{n} scans')}</small>
             </button>
           </div>
 
           <details className="photo-tips">
-            <summary>Photo tips</summary>
+            <summary>{t('Photo tips')}</summary>
             <ul>
               <li>
-                <Maximize size={16} /> One bay per photo, the whole bay in frame
+                <Maximize size={16} /> {t('One bay per photo, the whole bay in frame')}
               </li>
               <li>
-                <Hand size={16} /> Stand square-on and hold steady
+                <Hand size={16} /> {t('Stand square-on and hold steady')}
               </li>
               <li>
-                <Sun size={16} /> Avoid glare from lights and fridge doors
+                <Sun size={16} /> {t('Avoid glare from lights and fridge doors')}
               </li>
             </ul>
           </details>
-          <p className="footnote">Built with DINOv3 · scans run on your phone; only photos you send with an offer claim leave it</p>
+          <p className="footnote">{t('Built with DINOv3 · scans run on your phone; only photos you send with an offer claim leave it')}</p>
 
           {tool === 'media' && (
-            <ToolPage title="Media hub" onClose={closeTool}>
+            <ToolPage title={t('Media hub')} onClose={closeTool}>
               <MediaHub libraryBase={catalogSource(settings)} closeRef={mediaCloseRef} page />
             </ToolPage>
           )}
           {tool === 'list' && (
-            <ToolPage title="Shopping list" onClose={closeTool}>
+            <ToolPage title={t('Shopping list')} onClose={closeTool}>
               <ShoppingListCard list={list} page />
             </ToolPage>
           )}
           {tool === 'history' && (
-            <ToolPage title="Scan history" onClose={closeTool}>
+            <ToolPage title={t('Scan history')} onClose={closeTool}>
               <HistoryCard
                 onOpen={(id) => {
                   closeTool();
@@ -712,20 +766,29 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
               />
             </ToolPage>
           )}
+          {(tool === 'top' || tool === 'npd') && (
+            <RankingsView
+              libraryBase={catalogSource(settings)}
+              initial={tool}
+              offers={coupons}
+              onOpenOffer={(id) => onOpenOffer?.(id)}
+              onClose={closeTool}
+            />
+          )}
         </>
       ) : (
         <div className="toolbar">
-          <button className="btn ghost icon-only" onClick={goHome} disabled={busy} aria-label="Back to home" title="Back to home">
+          <button className="btn ghost icon-only" onClick={goHome} disabled={busy} aria-label={t('Back to home')} title={t('Back to home')}>
             <X size={18} />
           </button>
           <button className="btn" onClick={() => camRef.current?.click()} disabled={busy}>
-            <Camera size={18} /> Camera
+            <Camera size={18} /> {t('Camera')}
           </button>
           <button className="btn" onClick={() => uploadRef.current?.click()} disabled={busy}>
-            <ImageUp size={18} /> Upload
+            <ImageUp size={18} /> {t('Upload')}
           </button>
           {result && (
-            <button className="btn ghost icon-only" onClick={() => run()} disabled={busy} aria-label="Analyse again" title="Analyse again">
+            <button className="btn ghost icon-only" onClick={() => run()} disabled={busy} aria-label={t('Analyse again')} title={t('Analyse again')}>
               <RotateCcw size={18} />
             </button>
           )}
@@ -737,14 +800,14 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
       {quality && !quality.ok && !result && !progress && !waiting && (
         <div className="notice warn">
           {quality.warnings.map((w) => (
-            <div key={w}>{w}</div>
+            <div key={w}>{t(w)}</div>
           ))}
           <div className="row">
             <button className="btn" onClick={() => camRef.current?.click()}>
-              Retake
+              {t('Retake')}
             </button>
             <button className="btn primary" onClick={() => (libraryReady ? run() : setWaiting(true))}>
-              Analyse anyway
+              {t('Analyse anyway')}
             </button>
           </div>
         </div>
@@ -752,11 +815,10 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
 
       {waiting && libraryFailed && (
         <div className="notice error">
-          The product library couldn't be loaded ({library.msg ?? 'no connection'}), so products can't be identified yet. Check your
-          connection and try again.
+          {t("The product library couldn't be loaded, so products can't be identified yet. Check your connection and try again.")}
           <div className="row">
             <button className="btn primary" onClick={() => location.reload()}>
-              Try again
+              {t('Try again')}
             </button>
           </div>
         </div>
@@ -765,7 +827,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
         <div className="card progress">
           <div className="progress-head">
             <Loader2 size={18} className="spin" />
-            <span>{waiting ? (library.msg ?? 'Preparing product library') : progress!.msg}</span>
+            <span>{waiting ? tMsg(library.msg ?? 'Preparing product library') : progress!.msg}</span>
             <span className="muted">{Math.round((waiting ? (library.frac ?? 0) : progress!.frac) * 100)}%</span>
           </div>
           <div className="bar">
@@ -780,18 +842,13 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
 
       {reopenedAt && (
         <div className="notice">
-          Saved scan from{' '}
-          {new Date(reopenedAt).toLocaleString([], {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}
-          . Results use today's top-seller list.
+          {t("Saved scan from {when}. Results use today's top-seller list.", { when: date(reopenedAt, { dateStyle: 'medium', timeStyle: 'short' }) })}
         </div>
       )}
       {result &&
         result.warnings.map((w) => (
           <div key={w} className="notice warn">
-            {w}
+            {t(w)}
           </div>
         ))}
 
@@ -825,15 +882,15 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                       setActive(i);
                       setSelected(null);
                     }}
-                    aria-label={`Photo ${i + 1}`}
+                    aria-label={t('Photo {n}', { n: i + 1 })}
                   >
                     <ShotThumb canvas={sh.image} />
-                    <span>{sh.result ? `Photo ${i + 1}` : 'Analysing…'}</span>
+                    <span>{sh.result ? t('Photo {n}', { n: i + 1 }) : t('Analysing…')}</span>
                   </button>
                   {shots.length > 1 && !busy && (
                     <button
                       className="shot-remove"
-                      aria-label={`Remove photo ${i + 1}`}
+                      aria-label={t('Remove photo {n}', { n: i + 1 })}
                       onClick={() => {
                         setShots((ss) => ss.filter((_, j) => j !== i));
                         setActive((a) => (a > i ? a - 1 : a === i ? Math.max(0, i - 1) : a));
@@ -849,10 +906,10 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
                 <div className="shot-add">
                   <button className="shot-add-btn" onClick={() => addCamRef.current?.click()} disabled={busy}>
                     <ImagePlus size={18} />
-                    <span>Add photo</span>
+                    <span>{t('Add photo')}</span>
                   </button>
                   <button className="shot-add-link" onClick={() => addUploadRef.current?.click()} disabled={busy}>
-                    or upload
+                    {t('or upload')}
                   </button>
                 </div>
               )}
@@ -871,24 +928,25 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
               {presentStatuses.map((s) => (
                 <button key={s} className={`chip ${hidden.has(s) ? 'off' : ''}`} onClick={() => toggle(s)}>
                   <span className="dot" style={{ background: STATUS_STYLE[s].color }} />
-                  {STATUS_STYLE[s].label}
+                  {t(STATUS_STYLE[s].label)}
                   <span className="chip-count">{facings.filter((f) => f.status === s).length}</span>
                 </button>
               ))}
               {hidden.size > 0 && (
                 <button className="chip" onClick={() => setHidden(new Set())}>
-                  Show all
+                  {t('Show all')}
                 </button>
               )}
             </div>
           )}
           {result && (
             <p className="meta">
-              {summary.facings} products found
-              {shots.length > 1 ? ` across ${shots.length} photos` : ''}
-              {unsureCount ? ` · ${unsureCount} unclear (tap an amber box to confirm)` : ''}
+              {shots.length > 1
+                ? t('{n} products found across {photos} photos', { n: summary.facings, photos: shots.length })
+                : tn(summary.facings, '{n} product found', '{n} products found')}
+              {unsureCount ? ` · ${t('{n} unclear (tap an amber box to confirm)', { n: unsureCount })}` : ''}
               {reopenedAt || shots.length > 1 ? '' : ` · ${((result.timings.detect + result.timings.recognise) / 1000).toFixed(1)}s`}
-              {shots.length === 1 ? ' · Big bay? Add a closer photo of each half for better results.' : ''}
+              {shots.length === 1 ? ` · ${t('Big bay? Add a closer photo of each half for better results.')}` : ''}
             </p>
           )}
         </div>

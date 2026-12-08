@@ -1,3 +1,4 @@
+import { t, tn } from './i18n';
 import { normName, type SalesInfo } from './sales';
 import type { Facing, Settings, Status } from './types';
 
@@ -178,11 +179,13 @@ export function recommend(facings: Facing[], sales: Map<string, SalesInfo> | nul
     if (topLow.length && slowWide.length) {
       recs.push({
         kind: 'facings',
-        title: 'Give top sellers more space',
-        detail: `Move facings from ${slowWide
-          .slice(0, 3)
-          .map((p) => `${p.name} (${p.facings})`)
-          .join(', ')} to these top sellers, which only have one facing.`,
+        title: t('Give top sellers more space'),
+        detail: t('Move facings from {list} to these top sellers, which only have one facing.', {
+          list: slowWide
+            .slice(0, 3)
+            .map((p) => `${p.name} (${p.facings})`)
+            .join(', '),
+        }),
         items: topLow.map((p) => ({ name: p.name })),
       });
     }
@@ -190,8 +193,8 @@ export function recommend(facings: Facing[], sales: Map<string, SalesInfo> | nul
   if (sum.gaps) {
     recs.push({
       kind: 'gap',
-      title: `${sum.gaps} empty space${sum.gaps > 1 ? 's' : ''} on the shelf`,
-      detail: 'Possible out-of-stocks. Fill them with the missing top sellers.',
+      title: tn(sum.gaps, '{n} empty space on the shelf', '{n} empty spaces on the shelf'),
+      detail: t('Possible out-of-stocks. Fill them with the missing top sellers.'),
     });
   }
   return recs;

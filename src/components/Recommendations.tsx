@@ -17,6 +17,7 @@ import type { Recommendation, ShelfSummary, TopSellerCheck, TopSellerItem } from
 import type { ShoppingList } from '../lib/shopping';
 import { STATUS_STYLE } from '../lib/settings';
 import { ShelfScore, type ShelfSlot } from './ShelfScore';
+import { t, tn } from '../lib/i18n';
 
 /** The headline: which top sellers belong on this bay but aren't on it. */
 function ListButton({ item, list }: { item: TopSellerItem; list: ShoppingList }) {
@@ -25,10 +26,10 @@ function ListButton({ item, list }: { item: TopSellerItem; list: ShoppingList })
     <button
       className={`list-btn ${added ? 'added' : ''}`}
       onClick={() => (added ? list.remove(item.name) : list.add([{ name: item.name, category: item.category, rank: item.categoryRank }]))}
-      aria-label={added ? `Remove ${item.name} from shopping list` : `Add ${item.name} to shopping list`}
+      aria-label={added ? t('Remove from shopping list') : t('Add to shopping list')}
     >
       {added ? <Check size={14} strokeWidth={3} /> : <Plus size={14} strokeWidth={3} />}
-      {added ? 'On list' : 'List'}
+      {added ? t('On list') : t('List')}
     </button>
   );
 }
@@ -48,7 +49,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const short = preview.slice(0, 2).join(', ') + (preview.length > 2 ? ` +${preview.length - 2} more` : '');
+  const short = preview.slice(0, 2).join(', ') + (preview.length > 2 ? ` ${t('+{n} more', { n: preview.length - 2 })}` : '');
   return (
     <div className="ts-section">
       <button className={`ts-toggle ${tone}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
@@ -86,8 +87,8 @@ export function TopSellerPanel({
             <Trophy size={22} />
           </div>
           <div>
-            <div className="ts-title">Top-seller list unavailable</div>
-            <div className="ts-sub">The product library has no sales ranking yet, so missing top sellers can't be checked.</div>
+            <div className="ts-title">{t('Top-seller list unavailable')}</div>
+            <div className="ts-sub">{t("The product library has no sales ranking yet, so missing top sellers can't be checked.")}</div>
           </div>
         </div>
       </section>
@@ -101,10 +102,9 @@ export function TopSellerPanel({
             <CircleHelp size={22} />
           </div>
           <div>
-            <div className="ts-title">Couldn't check this bay</div>
+            <div className="ts-title">{t("Couldn't check this bay")}</div>
             <div className="ts-sub">
-              Too few products were recognised to tell which top sellers belong here. Retake the photo straight-on and closer, avoiding
-              glare from the fridge door, or tap the amber boxes to confirm products.
+              {t('Too few products were recognised to tell which top sellers belong here. Retake the photo straight-on and closer, avoiding glare from the fridge door, or tap the amber boxes to confirm products.')}
             </div>
           </div>
         </div>
@@ -112,7 +112,7 @@ export function TopSellerPanel({
     );
   }
   if (check.missing.length + check.present.length === 0) {
-    const cats = check.categories.join(' & ') || 'this bay';
+    const cats = check.categories.map((c) => t(c)).join(' & ') || t('this bay');
     return (
       <section className="ts-panel neutral">
         <div className="ts-head">
@@ -120,10 +120,8 @@ export function TopSellerPanel({
             <Trophy size={22} />
           </div>
           <div>
-            <div className="ts-title">No top-seller list for {cats} yet</div>
-            <div className="ts-sub">
-              Products are still identified below. Add {cats} lines to the sales ranking to check this bay for missing top sellers.
-            </div>
+            <div className="ts-title">{t('No top-seller list for {cats} yet', { cats })}</div>
+            <div className="ts-sub">{t('Products are still identified below. Add {cats} lines to the sales ranking to check this bay for missing top sellers.', { cats })}</div>
           </div>
         </div>
       </section>
@@ -134,7 +132,7 @@ export function TopSellerPanel({
   const total = check.missing.length + check.present.length;
   const ok = check.missing.length === 0;
   const tone = definite.length ? 'bad' : possible.length ? 'warn' : 'good';
-  const where = check.categories.length ? `the ${check.categories.join(' & ')} bay` : 'this shelf';
+  const where = check.categories.length ? t('the {cats} bay', { cats: check.categories.map((c) => t(c)).join(' & ') }) : t('this shelf');
   const pct = Math.round((check.present.length / total) * 100);
   const slots: ShelfSlot[] = [
     ...check.present.map((m) => ({ rank: m.categoryRank, name: m.name, state: 'ok' as const })),
@@ -152,30 +150,30 @@ export function TopSellerPanel({
           </div>
           <div className="ts-title">
             {ok
-              ? 'All top sellers are on the shelf'
+              ? t('All top sellers are on the shelf')
               : definite.length
-                ? `${definite.length} top seller${definite.length > 1 ? 's' : ''} missing`
-                : `${possible.length} top seller${possible.length > 1 ? 's' : ''} to check`}
+                ? tn(definite.length, '{n} top seller missing', '{n} top sellers missing')
+                : tn(possible.length, '{n} top seller to check', '{n} top sellers to check')}
           </div>
           <div className="ts-sub">
-            {check.present.length} of {total} top sellers on {where}
-            {total > 10 ? ' · top 10 shown' : ''}
+            {t('{n} of {total} top sellers on {where}', { n: check.present.length, total, where })}
+            {total > 10 ? ` · ${t('top 10 shown')}` : ''}
           </div>
         </div>
       </div>
       <div className="ss-legend" aria-hidden>
         <span>
-          <i className="ok" /> On shelf
+          <i className="ok" /> {t('On shelf')}
         </span>
         <span>
-          <i className="miss" /> Missing
+          <i className="miss" /> {t('Missing')}
         </span>
         {possible.length > 0 && (
           <span>
-            <i className="check" /> To check
+            <i className="check" /> {t('To check')}
           </span>
         )}
-        <span className="ss-order">#1 top-left</span>
+        <span className="ss-order">{t('#1 top-left')}</span>
       </div>
 
       {definite.length > 0 && (
@@ -186,20 +184,22 @@ export function TopSellerPanel({
         >
           <ListPlus size={18} />
           {definite.every((m) => list.has(m.name))
-            ? 'All on your shopping list'
-            : `Add ${definite.length > 1 ? `all ${definite.length}` : 'it'} to shopping list`}
+            ? t('All on your shopping list')
+            : definite.length > 1
+              ? t('Add all {n} to shopping list', { n: definite.length })
+              : t('Add it to shopping list')}
         </button>
       )}
 
       {definite.length > 0 && (
-        <Section tone="bad" icon={<AlertTriangle size={16} />} label={`${definite.length} missing`} preview={definite.map((m) => m.name)}>
+        <Section tone="bad" icon={<AlertTriangle size={16} />} label={t('{n} missing', { n: definite.length })} preview={definite.map((m) => m.name)}>
           <ul className="ts-list">
             {definite.map((m) => (
               <li key={m.name}>
                 <span className="ts-rank">#{m.categoryRank}</span>
                 <span className="ts-name">
                   {m.name}
-                  {m.category && <small>{m.category}</small>}
+                  {m.category && <small>{t(m.category)}</small>}
                 </span>
                 <ListButton item={m} list={list} />
               </li>
@@ -209,18 +209,18 @@ export function TopSellerPanel({
       )}
 
       {possible.length > 0 && (
-        <Section tone="warn" icon={<CircleHelp size={16} />} label={`${possible.length} to check`} preview={possible.map((m) => m.name)}>
-          <div className="ts-subhead">Couldn't confirm. One of the amber boxes might be it</div>
+        <Section tone="warn" icon={<CircleHelp size={16} />} label={t('{n} to check', { n: possible.length })} preview={possible.map((m) => m.name)}>
+          <div className="ts-subhead">{t("Couldn't confirm. One of the amber boxes might be it")}</div>
           <ul className="ts-list">
             {possible.map((m) => (
               <li key={m.name}>
                 <span className="ts-rank">#{m.categoryRank}</span>
                 <span className="ts-name">
                   {m.name}
-                  {m.category && <small>{m.category}</small>}
+                  {m.category && <small>{t(m.category)}</small>}
                 </span>
                 <button className="pill warn" onClick={onShowUnsure}>
-                  Check
+                  {t('Check')}
                 </button>
                 <ListButton item={m} list={list} />
               </li>
@@ -233,23 +233,21 @@ export function TopSellerPanel({
         <Section
           tone="slow"
           icon={<ArrowDownCircle size={16} />}
-          label={`${slow.length} slow seller${slow.length > 1 ? 's' : ''} on shelf`}
+          label={tn(slow.length, '{n} slow seller on shelf', '{n} slow sellers on shelf')}
           preview={slow.map((m) => m.name)}
         >
-          <div className="ts-subhead slow">Bottom of the sales ranking. Swap these facings for the missing top sellers.</div>
+          <div className="ts-subhead slow">{t('Bottom of the sales ranking. Swap these facings for the missing top sellers.')}</div>
           <ul className="ts-list">
             {slow.map((m) => (
               <li key={m.name}>
                 <span className="ts-name">{m.name}</span>
-                <span className="pill bad">
-                  {m.facings} facing{m.facings > 1 ? 's' : ''}
-                </span>
+                <span className="pill bad">{tn(m.facings, '{n} facing', '{n} facings')}</span>
               </li>
             ))}
           </ul>
           {onShowSlow && (
             <button className="btn ghost full" onClick={onShowSlow}>
-              Show them on the photo
+              {t('Show them on the photo')}
             </button>
           )}
         </Section>
@@ -259,7 +257,7 @@ export function TopSellerPanel({
         <Section
           tone="good"
           icon={<CheckCircle2 size={16} />}
-          label={`${check.present.length} on shelf`}
+          label={t('{n} on shelf', { n: check.present.length })}
           preview={check.present.map((m) => m.name)}
         >
           <ul className="ts-list present">
@@ -267,9 +265,7 @@ export function TopSellerPanel({
               <li key={m.name}>
                 <span className="ts-rank">#{m.categoryRank}</span>
                 <span className="ts-name">{m.name}</span>
-                <span className="pill good">
-                  {m.facings} facing{m.facings > 1 ? 's' : ''}
-                </span>
+                <span className="pill good">{tn(m.facings, '{n} facing', '{n} facings')}</span>
               </li>
             ))}
           </ul>
@@ -291,7 +287,7 @@ export function RecommendationList({ recs }: { recs: Recommendation[] }) {
   if (!recs.length) return null;
   return (
     <section className="recs">
-      <h2 className="section-title">More ways to improve this bay</h2>
+      <h2 className="section-title">{t('More ways to improve this bay')}</h2>
       {recs.map((r, i) => {
         const Icon = ICON[r.kind];
         return (
@@ -325,14 +321,14 @@ export function ProductTable({ s }: { s: ShelfSummary }) {
   return (
     <details className="card table-card">
       <summary>
-        Everything identified <span className="chip-count">{s.products.length}</span>
+        {t('Everything identified')} <span className="chip-count">{s.products.length}</span>
       </summary>
       <table className="ptable">
         <thead>
           <tr>
-            <th>Product</th>
-            <th>Rank</th>
-            <th>Facings</th>
+            <th>{t('Product')}</th>
+            <th>{t('Rank')}</th>
+            <th>{t('Facings')}</th>
           </tr>
         </thead>
         <tbody>
