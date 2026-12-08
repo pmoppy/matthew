@@ -352,17 +352,6 @@ export default function App() {
             >
               <ShieldCheck size={14} /> Admin · exit
             </button>
-          ) : isAdminUser() ? (
-            <button
-              className="status-pill admin"
-              onClick={() => {
-                enterAdminMode();
-                setAdmin(true);
-              }}
-              title="Open the admin area"
-            >
-              <ShieldCheck size={14} /> Admin
-            </button>
           ) : library.state === "error" ? (
             <span className="status-pill">
               <span className="status-dot" /> {t("Offline")}
@@ -461,6 +450,18 @@ export default function App() {
           }}
         >
           {t("Signed in as {name}", { name: signedInAs() ?? "tester" })} · {t("Sign out")}
+        </button>
+      )}
+      {tab === "scan" && !admin && isAdminUser() && (
+        <button
+          className="btn ghost admin-link"
+          onClick={() => {
+            enterAdminMode();
+            setAdmin(true);
+            window.scrollTo({ top: 0 });
+          }}
+        >
+          <ShieldCheck size={14} /> Admin
         </button>
       )}
       {tab === "scan" && (

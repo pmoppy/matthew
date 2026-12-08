@@ -81,6 +81,8 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
   const [active, setActive] = useState(0);
   /** Planogram this bay is being checked against (null = normal top-seller scan). */
   const [pog, setPog] = useState<Planogram | null>(null);
+  /** Which check the home screen's shelf card runs. */
+  const [checkKind, setCheckKind] = useState<'top' | 'pog'>('top');
   const [pickerSource, setPickerSource] = useState<'camera' | 'upload' | null>(null);
   /** Home-screen tool open on its own screen. */
   const [tool, setTool] = useState<'media' | 'list' | 'history' | 'top' | 'npd' | null>(null);
@@ -580,19 +582,20 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
           <h2 className="home-label">{t('Check a shelf')}</h2>
 
           <section className={`card check-card ${dragging ? 'dragging' : ''}`}>
-            <div className="check-head">
-              <span className="shop-icon">
-                <ScanLine size={20} />
-              </span>
-              <div>
-                <h3>{t('Top-seller check')}</h3>
-                <p className="muted small">{t('Which best sellers are missing')}</p>
-              </div>
+            <div className="rk-seg check-seg" role="tablist">
+              <button role="tab" aria-selected={checkKind === 'top'} className={checkKind === 'top' ? 'on' : ''} onClick={() => setCheckKind('top')}>
+                <ScanLine size={16} /> {t('Top sellers')}
+              </button>
+              <button role="tab" aria-selected={checkKind === 'pog'} className={checkKind === 'pog' ? 'on' : ''} onClick={() => setCheckKind('pog')}>
+                <LayoutGrid size={16} /> {t('Planogram')}
+              </button>
             </div>
+            <p className="muted small check-hint">{checkKind === 'top' ? t('Which best sellers are missing') : t('Compare a bay with its planogram')}</p>
             <div className="check-btns">
               <button
                 className="check-btn primary"
                 onClick={() => {
+                  if (checkKind === 'pog') return setPickerSource('camera');
                   setPog(null);
                   camRef.current?.click();
                 }}
@@ -602,30 +605,11 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
               <button
                 className="check-btn"
                 onClick={() => {
+                  if (checkKind === 'pog') return setPickerSource('upload');
                   setPog(null);
                   uploadRef.current?.click();
                 }}
               >
-                <ImageUp size={18} /> {t('Upload')}
-              </button>
-            </div>
-          </section>
-
-          <section className="card check-card">
-            <div className="check-head">
-              <span className="shop-icon">
-                <LayoutGrid size={20} />
-              </span>
-              <div>
-                <h3>{t('Planogram check')}</h3>
-                <p className="muted small">{t('Compare a bay with its planogram')}</p>
-              </div>
-            </div>
-            <div className="check-btns">
-              <button className="check-btn primary" onClick={() => setPickerSource('camera')}>
-                <Camera size={18} /> {t('Take photo')}
-              </button>
-              <button className="check-btn" onClick={() => setPickerSource('upload')}>
                 <ImageUp size={18} /> {t('Upload')}
               </button>
             </div>
