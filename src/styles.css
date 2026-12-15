@@ -1446,8 +1446,8 @@ details[open] summary::after {
 
 .ts-share {
   margin-left: 4px;
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
 }
 .shelf-scroll {
   position: relative;
@@ -3822,10 +3822,10 @@ h3,
 .rk-list {
   list-style: none;
   margin: 12px 0 0;
-  padding: 2px 12px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .rk-item {
   display: grid;
@@ -3836,10 +3836,6 @@ h3,
 }
 .rk-card {
   perspective: 1100px;
-  border-bottom: 1px solid var(--border);
-}
-.rk-card:last-child {
-  border-bottom: 0;
 }
 .rk-rank {
   font-family: var(--font-head);
@@ -4106,7 +4102,7 @@ h3,
 }
 .rk-back {
   position: absolute;
-  inset: 4px 0;
+  inset: 0;
   transform: rotateY(180deg);
   display: flex;
   align-items: center;
@@ -4144,21 +4140,97 @@ h3,
   margin-top: 4px;
   font-size: 0.72rem;
 }
-.rk-bc-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 22px;
-  margin: -2px 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
 @media (prefers-reduced-motion: reduce) {
   .rk-flip {
     transition: none;
+  }
+}
+
+/* Each product is its own card, with a dog-eared top corner that turns it over */
+.rk-front {
+  position: relative;
+  padding: 10px 10px 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  border-start-end-radius: 0;
+  background: var(--surface);
+}
+.rk-peel {
+  position: absolute;
+  top: -1px;
+  inset-inline-end: -1px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 1;
+}
+/* The cut-away corner: page background showing through */
+.rk-peel-under {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 36px;
+  height: 36px;
+  background: var(--bg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+[dir='rtl'] .rk-peel-under {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+/* The flap: the white back of the card with a hint of barcode, casting a soft shadow */
+.rk-peel-flap {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(-3px 3px 3px rgb(0 0 0 / 0.28));
+  transition: width 0.18s ease, height 0.18s ease;
+}
+[dir='rtl'] .rk-peel-flap {
+  filter: drop-shadow(3px 3px 3px rgb(0 0 0 / 0.28));
+}
+.rk-peel-flap span {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border-end-start-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, #1d1d1d 0 1.5px, transparent 1.5px 2.5px, #1d1d1d 2.5px 3.5px, transparent 3.5px 5.5px) 4px 19px / 15px 12px no-repeat,
+    linear-gradient(225deg, #fff 0%, #fff 46%, #ddd8ce 50%, #f7f5f0 62%, #fff 100%);
+}
+[dir='rtl'] .rk-peel-flap span {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background-position: 17px 19px, 0 0;
+  background-image:
+    repeating-linear-gradient(90deg, #1d1d1d 0 1.5px, transparent 1.5px 2.5px, #1d1d1d 2.5px 3.5px, transparent 3.5px 5.5px),
+    linear-gradient(135deg, #fff 0%, #fff 46%, #ddd8ce 50%, #f7f5f0 62%, #fff 100%);
+}
+.rk-peel:hover .rk-peel-flap,
+.rk-peel:hover .rk-peel-under,
+.rk-peel:focus-visible .rk-peel-flap,
+.rk-peel:focus-visible .rk-peel-under {
+  width: 42px;
+  height: 42px;
+}
+.rk-peel-under {
+  transition: width 0.18s ease, height 0.18s ease;
+}
+/* A gentle lift of the corner when the list first appears, so people notice it */
+.rk-card:first-child .rk-peel-flap,
+.rk-card:first-child .rk-peel-under {
+  animation: rk-peel-hint 1.4s ease 0.6s 1;
+}
+@keyframes rk-peel-hint {
+  0%, 100% { width: 36px; height: 36px; }
+  40% { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-card:first-child .rk-peel-flap,
+  .rk-card:first-child .rk-peel-under {
+    animation: none;
   }
 }

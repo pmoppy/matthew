@@ -1,4 +1,4 @@
-import { ArrowLeft, Barcode, Check, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
 import { date, gbp, num, offerText, packText, t, tn } from '../lib/i18n';
@@ -189,6 +189,15 @@ export function RankingsView({
                 <li key={r.product} className={`rk-card ${flipped === r.product ? 'flipped' : ''}`}>
                   <div className="rk-flip">
                   <div className="rk-item rk-front" aria-hidden={flipped === r.product}>
+                    {r.barcode && (
+                      // Dog-eared corner: the card's back (the barcode) peeking out, to be turned over.
+                      <button className="rk-peel" onClick={() => setFlipped(r.product)} aria-label={t('Show barcode')} title={t('Show barcode')}>
+                        <span className="rk-peel-under" />
+                        <span className="rk-peel-flap">
+                          <span />
+                        </span>
+                      </button>
+                    )}
                   <span className={`rk-rank ${r.rank <= 3 ? `m${r.rank}` : ''}`}>{r.rank}</span>
                   <span className="rk-img">{r.imageUrl ? <img src={r.imageUrl} alt="" loading="lazy" /> : <Package size={22} />}</span>
                   <span className="rk-main">
@@ -198,16 +207,6 @@ export function RankingsView({
                     {(r.productId || r.caseCost !== undefined) && (
                       <span className="rk-whole">
                         {r.productId && <span className="rk-id">{t('ID {id}', { id: r.productId })}</span>}
-                        {r.barcode && (
-                          <button
-                            className="rk-bc-btn"
-                            onClick={() => setFlipped(r.product)}
-                            aria-label={t('Show barcode')}
-                            title={t('Show barcode')}
-                          >
-                            <Barcode size={15} />
-                          </button>
-                        )}
                         {r.caseCost !== undefined && (
                           <span title={r.caseSize ? packText(r.caseSize) : undefined}>
                             {t('Case {amount}', { amount: gbp(r.caseCost) })}
