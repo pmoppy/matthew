@@ -384,5 +384,7 @@
   "Top 20 by category · rate of sale": "Top 20 w kategorii · tempo sprzedaży",
   "Units sold per store per week on sale, {range}. Sample data.": "Sprzedane sztuki na sklep na tydzień w sprzedaży, {range}. Dane przykładowe.",
   "Add top {n} to shopping list": "Dodaj top {n} do listy zakupów",
-  "View & share": "Zobacz i udostępnij"
+  "View & share": "Zobacz i udostępnij",
+  "ID {id}": "ID {id}",
+  "Case {amount}": "Karton {amount}"
 }

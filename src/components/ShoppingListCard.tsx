@@ -1,5 +1,5 @@
 import { Check, ListChecks, Share2, Trash2, X } from 'lucide-react';
-import { t } from '../lib/i18n';
+import { t, gbp, packText } from '../lib/i18n';
 import { useState } from 'react';
 import { CardHead, useOpen } from './CardHead';
 import { shareList, type ShoppingList } from '../lib/shopping';
@@ -70,6 +70,13 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
                 <span className="shop-name" onClick={() => list.toggle(i.id)}>
                   {i.name}
                   {i.category && <small>{t(i.category)}</small>}
+                  {(i.productId || i.caseSize) && (
+                    <small className="shop-detail">
+                      {[i.productId && t('ID {id}', { id: i.productId }), i.caseSize && packText(i.caseSize), i.caseCost !== undefined && gbp(i.caseCost)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
+                  )}
                 </span>
                 <button className="shop-remove" onClick={() => list.remove(i.name)} aria-label={t('Remove')}>
                   <X size={16} />

@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
-import { date, num, offerText, t, tn } from '../lib/i18n';
+import { date, gbp, num, offerText, packText, t, tn } from '../lib/i18n';
 import { loadRankings, NPD_WEEKS, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
 import type { ShoppingList } from '../lib/shopping';
 import { LanguageButton } from './LanguagePicker';
@@ -29,6 +29,9 @@ export function useRankings(libraryBase: string) {
   }, [libraryBase]);
   return { data, error };
 }
+
+/** A ranking row as a shopping-list line, keeping the wholesale code and case cost for sharing. */
+const item = (r: Ranked) => ({ name: r.product, category: r.category, rank: r.rank, productId: r.productId, caseSize: r.caseSize, caseCost: r.caseCost });
 
 function Move({ r }: { r: Ranked }) {
   if (r.move === null) return r.isNpd && !r.prevRank ? <span className="rk-new">{t('New')}</span> : null;
@@ -148,7 +151,7 @@ export function RankingsView({
           <button
             className="btn ghost rk-addall"
             disabled={rows.slice(0, 10).every((r) => list.has(r.product))}
-            onClick={() => list.add(rows.slice(0, 10).map((r) => ({ name: r.product, category: r.category, rank: r.rank })))}
+            onClick={() => list.add(rows.slice(0, 10).map(item))}
           >
             <ListPlus size={17} />
             {rows.slice(0, 10).every((r) => list.has(r.product))
@@ -169,6 +172,17 @@ export function RankingsView({
                     <b lang="en" dir="auto">
                       {r.product}
                     </b>
+                    {(r.productId || r.caseCost !== undefined) && (
+                      <span className="rk-whole">
+                        {r.productId && <span className="rk-id">{t('ID {id}', { id: r.productId })}</span>}
+                        {r.caseCost !== undefined && (
+                          <span title={r.caseSize ? packText(r.caseSize) : undefined}>
+                            {t('Case {amount}', { amount: gbp(r.caseCost) })}
+                            {r.caseSize && <small> · {packText(r.caseSize)}</small>}
+                          </span>
+                        )}
+                      </span>
+                    )}
                     <span className="rk-tags">
                       {r.isNpd && <span className="rk-tag npd">{t('NPD')}</span>}
                       {mode === 'npd' && r.weeks && <span className="rk-tag meta">{tn(r.weeks, 'Launched {n} week ago', 'Launched {n} weeks ago')}</span>}
@@ -197,7 +211,7 @@ export function RankingsView({
                   <button
                     className={`rk-add ${list.has(r.product) ? 'added' : ''}`}
                     onClick={() =>
-                      list.has(r.product) ? list.remove(r.product) : list.add([{ name: r.product, category: r.category, rank: r.rank }])
+                      list.has(r.product) ? list.remove(r.product) : list.add([item(r)])
                     }
                     aria-label={list.has(r.product) ? t('Remove from shopping list') : t('Add to shopping list')}
                     title={list.has(r.product) ? t('Remove from shopping list') : t('Add to shopping list')}

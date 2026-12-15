@@ -18,6 +18,11 @@ export interface RankRow {
   prevRank: number | null;
   stores: number;
   imageUrl?: string;
+  /** 6-digit wholesale product code. */
+  productId?: string;
+  /** Wholesale pack, e.g. "Case of 24 × 250ml", and its cost in £. */
+  caseSize?: string;
+  caseCost?: number;
 }
 
 export interface Rankings {
@@ -66,6 +71,9 @@ export function parseRankings(text: string, base: string): Rankings {
       prevRank: get(r, 'prev_rank') ? Number(get(r, 'prev_rank')) : null,
       stores: Number(get(r, 'stores')) || 0,
       imageUrl: get(r, 'image') ? base + get(r, 'image') : undefined,
+      productId: get(r, 'product_id') || undefined,
+      caseSize: get(r, 'case_size') || undefined,
+      caseCost: get(r, 'case_cost') ? Number(get(r, 'case_cost')) : undefined,
     }));
   const weekEnding = body.length ? get(body[0], 'week_ending') : '';
   return { weekEnding, rows, categories: [...new Set(rows.map((r) => r.category))] };

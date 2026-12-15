@@ -384,5 +384,7 @@
   "Top 20 by category · rate of sale": "ক্যাটাগরি অনুযায়ী সেরা 20 · বিক্রির হার",
   "Units sold per store per week on sale, {range}. Sample data.": "বিক্রির প্রতি সপ্তাহে প্রতি দোকানে বিক্রি হওয়া ইউনিট, {range}। নমুনা ডেটা।",
   "Add top {n} to shopping list": "সেরা {n}টি শপিং লিস্টে যোগ করুন",
-  "View & share": "দেখুন ও শেয়ার করুন"
+  "View & share": "দেখুন ও শেয়ার করুন",
+  "ID {id}": "ID {id}",
+  "Case {amount}": "কেস {amount}"
 }

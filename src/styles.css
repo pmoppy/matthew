@@ -4065,3 +4065,24 @@ h3,
 .rk-listbar small {
   color: var(--muted);
 }
+
+/* Rankings: wholesale code and case cost */
+.rk-whole {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.rk-whole small {
+  color: var(--muted);
+}
+.rk-id {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.shop-detail {
+  font-variant-numeric: tabular-nums;
+}

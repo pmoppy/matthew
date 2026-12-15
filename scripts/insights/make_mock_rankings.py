@@ -1,7 +1,11 @@
 """Build the SAMPLE rankings file for Top sellers / Top NPD (mock data until real sales arrive).
 
 Writes public/starter/insights/rankings.csv and 200px pack thumbnails in public/starter/insights/img/.
-Columns: week_ending, product, brand, category, npd_launch, units_ytd, units_12w, units_4w, prev_rank, stores, image
+Columns: week_ending, product, brand, category, npd_launch, units_ytd, units_12w, units_4w, prev_rank, stores, image,
+         product_id, case_size, case_cost
+  product_id : 6-digit wholesale product code (sample)
+  case_size  : wholesale pack, e.g. "Case of 24 × 250ml"
+  case_cost  : wholesale cost of one case in £ (from the offers feed where the product has an offer)
   units_*   : units sold, all stores, in that period
   prev_rank : rank in its category (year to date) a month ago; blank = was not ranked
   stores    : number of stores selling it (used for NPD rate of sale)
@@ -161,8 +165,68 @@ for cat, items in (('Soft drinks', SOFT), ('Crisps', CRISPS), ('Confectionery', 
             img = thumb(display, libname or display)
         rows.append([AS_OF.isoformat(), display, brand, cat, launch, ytd, u12, u4, pr, STORES if not launch else random.choice([640, 720, 810, 870, 930]), img])
 
+# --- Wholesale detail (sample). Hash-based so it never disturbs the random draws above. ---
+import hashlib
+
+OFFERS = {}
+for c in json.load(open(os.path.join(ROOT, 'public/starter/media/coupons.json')))['coupons']:
+    OFFERS[c['product'].replace(' and ', ' & ').lower()] = (c['pack'], c['casePrice'])
+
+
+def h(name, n):
+    return int(hashlib.sha1(name.encode()).hexdigest(), 16) % n
+
+
+def size_of(name):
+    m = re.search(r'(\d+(?:\.\d+)?)(ml|L|g)\b', name)
+    return (float(m.group(1)) * (1000 if m.group(2) == 'L' else 1), m.group(0)) if m else (0, '')
+
+
+def case_for(display, cat, brand):
+    hit = OFFERS.get(display.lower())
+    if hit:
+        return hit
+    qty, label = size_of(display)
+    if cat == 'Soft drinks':
+        if qty >= 1000:
+            n, unit, kind = 6, 0.62, 'Case'
+        elif brand in ('Monster', 'Celsius') or 'Sport' in display:
+            n, unit, kind = 12, 1.22 if brand != 'Lucozade' else 0.9, 'Case'
+        elif qty <= 250:
+            n, unit, kind = 24, 1.12 if brand == 'Red Bull' else 0.55, 'Case'
+        else:
+            n, unit, kind = 24, 0.76, 'Case'
+    elif cat == 'Crisps':
+        if brand == 'Pringles':
+            n, unit, kind = 6, 3.2, 'Outer'
+        elif qty >= 100:
+            n, unit, kind = 12, 1.6, 'Case'
+        elif qty >= 60:
+            n, unit, kind = 15, 0.95, 'Box'
+        else:
+            n, unit, kind = 32, 0.48, 'Box'
+    else:
+        if qty >= 100:
+            n, unit, kind = 12, 1.2, 'Case'
+        elif qty >= 70:
+            n, unit, kind = 24, 0.85, 'Outer'
+        else:
+            n, unit, kind = 48 if qty >= 40 else 36, 0.52, 'Outer'
+    cost = round(n * unit * (0.96 + h(display + 'c', 9) / 100), 1) - 0.01
+    return f'{kind} of {n} × {label}', round(cost, 2)
+
+
+ids = set()
+for r in rows:
+    pid = 100000 + h(r[1], 900000)
+    while pid in ids:
+        pid += 1
+    ids.add(pid)
+    pack, cost = case_for(r[1], r[3], r[2])
+    r += [pid, pack, f'{cost:.2f}']
+
 with open(os.path.join(OUT, 'rankings.csv'), 'w', newline='') as f:
     w = csv.writer(f)
-    w.writerow(['week_ending', 'product', 'brand', 'category', 'npd_launch', 'units_ytd', 'units_12w', 'units_4w', 'prev_rank', 'stores', 'image'])
+    w.writerow(['week_ending', 'product', 'brand', 'category', 'npd_launch', 'units_ytd', 'units_12w', 'units_4w', 'prev_rank', 'stores', 'image', 'product_id', 'case_size', 'case_cost'])
     w.writerows(rows)
 print(len(rows), 'rows')

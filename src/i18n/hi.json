@@ -384,5 +384,7 @@
   "Top 20 by category · rate of sale": "कैटेगरी के टॉप 20 · बिक्री की दर",
   "Units sold per store per week on sale, {range}. Sample data.": "बिक्री के हर हफ़्ते प्रति स्टोर बिकी यूनिट, {range}। नमूना डेटा।",
   "Add top {n} to shopping list": "टॉप {n} शॉपिंग लिस्ट में जोड़ें",
-  "View & share": "देखें और शेयर करें"
+  "View & share": "देखें और शेयर करें",
+  "ID {id}": "ID {id}",
+  "Case {amount}": "केस {amount}"
 }

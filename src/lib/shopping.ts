@@ -10,6 +10,10 @@ export interface ShoppingItem {
   name: string;
   category?: string;
   rank?: number;
+  /** Wholesale detail, when added from Top sellers / Top NPD. */
+  productId?: string;
+  caseSize?: string;
+  caseCost?: number;
   addedAt: number;
   done: boolean;
 }
@@ -67,8 +71,12 @@ export function listAsText(items: ShoppingItem[]): string {
   const open = items.filter((i) => !i.done);
   const done = items.filter((i) => i.done);
   const lines = ['ShelfScan – shopping list'];
-  if (open.length) lines.push('', 'To get:', ...open.map((i) => `☐ ${i.name}`));
-  if (done.length) lines.push('', 'Done:', ...done.map((i) => `✓ ${i.name}`));
+  const line = (mark: string, i: ShoppingItem) => {
+    const detail = [i.productId && `ID ${i.productId}`, i.caseSize, i.caseCost !== undefined && `£${i.caseCost.toFixed(2)}`].filter(Boolean);
+    return `${mark} ${i.name}${detail.length ? `\n   ${detail.join(' · ')}` : ''}`;
+  };
+  if (open.length) lines.push('', 'To get:', ...open.map((i) => line('☐', i)));
+  if (done.length) lines.push('', 'Done:', ...done.map((i) => line('✓', i)));
   return lines.join('\n');
 }
 
