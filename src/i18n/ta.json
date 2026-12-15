@@ -386,5 +386,7 @@
   "Add top {n} to shopping list": "முதல் {n}-ஐ வாங்கும் பட்டியலில் சேர்",
   "View & share": "பார்த்துப் பகிர்",
   "ID {id}": "ID {id}",
-  "Case {amount}": "கேஸ் {amount}"
+  "Case {amount}": "கேஸ் {amount}",
+  "Show barcode": "பார்கோடைக் காட்டு",
+  "Tap to turn back": "திருப்ப தட்டவும்"
 }

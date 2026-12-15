@@ -386,5 +386,7 @@
   "Add top {n} to shopping list": "Dodaj top {n} do listy zakupów",
   "View & share": "Zobacz i udostępnij",
   "ID {id}": "ID {id}",
-  "Case {amount}": "Karton {amount}"
+  "Case {amount}": "Karton {amount}",
+  "Show barcode": "Pokaż kod kreskowy",
+  "Tap to turn back": "Dotknij, aby odwrócić"
 }

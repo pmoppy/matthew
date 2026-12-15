@@ -23,6 +23,8 @@ export interface RankRow {
   /** Wholesale pack, e.g. "Case of 24 × 250ml", and its cost in £. */
   caseSize?: string;
   caseCost?: number;
+  /** EAN-13 of the single unit. */
+  barcode?: string;
 }
 
 export interface Rankings {
@@ -74,6 +76,7 @@ export function parseRankings(text: string, base: string): Rankings {
       productId: get(r, 'product_id') || undefined,
       caseSize: get(r, 'case_size') || undefined,
       caseCost: get(r, 'case_cost') ? Number(get(r, 'case_cost')) : undefined,
+      barcode: get(r, 'barcode') || undefined,
     }));
   const weekEnding = body.length ? get(body[0], 'week_ending') : '';
   return { weekEnding, rows, categories: [...new Set(rows.map((r) => r.category))] };

@@ -6,6 +6,7 @@ Columns: week_ending, product, brand, category, npd_launch, units_ytd, units_12w
   product_id : 6-digit wholesale product code (sample)
   case_size  : wholesale pack, e.g. "Case of 24 × 250ml"
   case_cost  : wholesale cost of one case in £ (from the offers feed where the product has an offer)
+  barcode    : EAN-13 of the single unit (sample numbers with valid check digits)
   units_*   : units sold, all stores, in that period
   prev_rank : rank in its category (year to date) a month ago; blank = was not ranked
   stores    : number of stores selling it (used for NPD rate of sale)
@@ -223,10 +224,12 @@ for r in rows:
         pid += 1
     ids.add(pid)
     pack, cost = case_for(r[1], r[3], r[2])
-    r += [pid, pack, f'{cost:.2f}']
+    body = '50' + str(h(r[1] + 'ean', 10**10)).zfill(10)
+    check = (10 - sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(body)) % 10) % 10
+    r += [pid, pack, f'{cost:.2f}', body + str(check)]
 
 with open(os.path.join(OUT, 'rankings.csv'), 'w', newline='') as f:
     w = csv.writer(f)
-    w.writerow(['week_ending', 'product', 'brand', 'category', 'npd_launch', 'units_ytd', 'units_12w', 'units_4w', 'prev_rank', 'stores', 'image', 'product_id', 'case_size', 'case_cost'])
+    w.writerow(['week_ending', 'product', 'brand', 'category', 'npd_launch', 'units_ytd', 'units_12w', 'units_4w', 'prev_rank', 'stores', 'image', 'product_id', 'case_size', 'case_cost', 'barcode'])
     w.writerows(rows)
 print(len(rows), 'rows')

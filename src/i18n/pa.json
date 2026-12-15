@@ -386,5 +386,7 @@
   "Add top {n} to shopping list": "ਟਾਪ {n} ਸ਼ਾਪਿੰਗ ਲਿਸਟ ਵਿੱਚ ਜੋੜੋ",
   "View & share": "ਦੇਖੋ ਅਤੇ ਸਾਂਝਾ ਕਰੋ",
   "ID {id}": "ID {id}",
-  "Case {amount}": "ਕੇਸ {amount}"
+  "Case {amount}": "ਕੇਸ {amount}",
+  "Show barcode": "ਬਾਰਕੋਡ ਦਿਖਾਓ",
+  "Tap to turn back": "ਵਾਪਸ ਪਲਟਣ ਲਈ ਟੈਪ ਕਰੋ"
 }

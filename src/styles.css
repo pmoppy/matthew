@@ -3833,9 +3833,12 @@ h3,
   gap: 8px;
   align-items: center;
   padding: 9px 0;
+}
+.rk-card {
+  perspective: 1100px;
   border-bottom: 1px solid var(--border);
 }
-.rk-item:last-child {
+.rk-card:last-child {
   border-bottom: 0;
 }
 .rk-rank {
@@ -4085,4 +4088,77 @@ h3,
 }
 .shop-detail {
   font-variant-numeric: tabular-nums;
+}
+
+/* Turn a ranking row over to show the barcode */
+.rk-flip {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.rk-card.flipped .rk-flip {
+  transform: rotateY(180deg);
+}
+.rk-front,
+.rk-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rk-back {
+  position: absolute;
+  inset: 4px 0;
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rk-ean {
+  height: 100%;
+  max-height: 96px;
+  flex: none;
+  aspect-ratio: 113 / 66;
+}
+.rk-back-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+.rk-back-info b {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.rk-back-info small {
+  color: #555;
+}
+.rk-back-hint {
+  margin-top: 4px;
+  font-size: 0.72rem;
+}
+.rk-bc-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  margin: -2px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-flip {
+    transition: none;
+  }
 }
