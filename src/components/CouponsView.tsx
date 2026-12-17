@@ -72,7 +72,8 @@ function CouponCard({
   best?: string | null;
   /** Latest claim for this offer at the current store. */
   claim?: Claim;
-  onRedeem: () => void;
+  /** Left out where claims aren't offered (the Top sellers portal has no shelf recognition). */
+  onRedeem?: () => void;
 }) {
   const open = claim && claim.status !== 'rejected';
   return (
@@ -124,7 +125,7 @@ function CouponCard({
         <button className={`btn ${selected ? 'on' : ''}`} onClick={onToggle}>
           {selected ? <Check size={16} /> : <ShoppingBasket size={16} />} {selected ? t('Selected') : t('Add to basket')}
         </button>
-        {claim?.status === 'pending' ? (
+        {!onRedeem ? null : claim?.status === 'pending' ? (
           <span className="claim-badge pending">
             <Clock size={14} /> {t('Claim pending')}
           </span>
@@ -153,6 +154,7 @@ export function CouponsView({
   catalog,
   sales,
   settings,
+  claimsOn = true,
 }: {
   coupons: Coupon[];
   balance?: number;
@@ -166,6 +168,8 @@ export function CouponsView({
   catalog: CatalogState | null;
   sales: Map<string, SalesInfo> | null;
   settings: Settings;
+  /** Redeem + My claims (photo checked by the shelf recognition). Off in the Top sellers portal. */
+  claimsOn?: boolean;
 }) {
   const [tab, setTab] = useState<'offers' | 'basket' | 'claims'>('offers');
   const store = loadStore().trim();
@@ -182,7 +186,7 @@ export function CouponsView({
       });
   };
   useEffect(() => {
-    reloadClaims();
+    if (claimsOn) reloadClaims();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const byOffer = useMemo(() => latestByOffer(claims ?? []), [claims]);
@@ -269,6 +273,7 @@ export function CouponsView({
               <b>{money(coupons.reduce((n, c) => n + c.saving, 0))}</b>
               <small>{tn(coupons.length, '{n} offer to claim', '{n} offers to claim')}</small>
             </div>
+            {claimsOn && (
             <div>
               <span className="cp-summary-label">
                 <Wallet size={15} /> {t('Your balance')}
@@ -278,8 +283,11 @@ export function CouponsView({
                 {!store ? t(balanceNote ?? 'Pick your store on the home screen') : ct.pending ? t('{amount} pending', { amount: money(ct.pending) }) : t('From approved claims')}
               </small>
             </div>
+            )}
           </div>
-          <p className="muted small cp-intro">{t('Add offers to your basket to order. Bought one? Tap Redeem and photograph it on your shelf.')}</p>
+          <p className="muted small cp-intro">
+            {claimsOn ? t('Add offers to your basket to order. Bought one? Tap Redeem and photograph it on your shelf.') : t('Add offers to your basket, then send the order to your wholesaler.')}
+          </p>
           {!coupons.length && <p className="muted">{t('No offers right now. Check back soon.')}</p>}
           {coupons.some((c) => c.featured) && (
             <>
@@ -298,7 +306,7 @@ export function CouponsView({
                       onToggle={() => toggle(c.id)}
                       best={bestSellerText(bestSellerOf?.(c) ?? c.bestSeller)}
                       claim={byOffer.get(c.id)}
-                      onRedeem={() => setRedeem(c)}
+                      onRedeem={claimsOn ? () => setRedeem(c) : undefined}
                     />
                   ))}
               </div>
@@ -317,7 +325,7 @@ export function CouponsView({
                   onToggle={() => toggle(c.id)}
                   best={bestSellerText(bestSellerOf?.(c) ?? c.bestSeller)}
                   claim={byOffer.get(c.id)}
-                  onRedeem={() => setRedeem(c)}
+                  onRedeem={claimsOn ? () => setRedeem(c) : undefined}
                 />
               ))}
           </div>
@@ -448,11 +456,13 @@ export function CouponsView({
           <span>{t('Basket')}</span>
           {lines.length > 0 && <b className="cp-tab-count">{lines.length}</b>}
         </button>
-        <button className={tab === 'claims' ? 'on' : ''} onClick={() => setTab('claims')}>
-          <Receipt size={20} />
-          <span>{t('My claims')}</span>
-          {ct.pendingCount > 0 && <b className="cp-tab-count pending">{ct.pendingCount}</b>}
-        </button>
+        {claimsOn && (
+          <button className={tab === 'claims' ? 'on' : ''} onClick={() => setTab('claims')}>
+            <Receipt size={20} />
+            <span>{t('My claims')}</span>
+            {ct.pendingCount > 0 && <b className="cp-tab-count pending">{ct.pendingCount}</b>}
+          </button>
+        )}
       </nav>
       {redeem && (
         <RedeemView

@@ -4289,3 +4289,55 @@ h3,
 [dir='rtl'] .rk-card.gap .rk-front {
   box-shadow: inset -4px 0 0 color-mix(in srgb, var(--red) 70%, transparent);
 }
+
+/* Offers without claims (Top sellers portal): one summary tile, two tabs. */
+.cp-summary:has(> div:only-child) {
+  grid-template-columns: 1fr;
+}
+.cp-tabbar:has(> button:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Top sellers portal: the rankings screen is home, so its header carries the brand. */
+.rk-home {
+  position: static;
+  min-height: 100dvh;
+  animation: none;
+}
+.rk-home .cp-body {
+  overflow: visible;
+}
+.portal-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.portal-head .brand {
+  font-size: 1.02rem;
+  min-width: 0;
+}
+.portal-head .brand span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.portal-head .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.rk-home .signout {
+  display: block;
+  margin: 26px auto 0;
+}
+.rk-home .rk-listbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+.rk-home .rk-body {
+  flex: 1;
+}

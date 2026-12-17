@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, CircleSlash, CircleCheck, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
 import { date, gbp, num, offerText, packText, t, tn } from '../lib/i18n';
 import { loadRanging, loadRankings, NPD_WEEKS, type Ranging, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
@@ -98,6 +98,8 @@ export function RankingsView({
   store,
   onStoreChange,
   onClose,
+  head,
+  children,
 }: {
   libraryBase: string;
   initial: RankMode;
@@ -109,7 +111,11 @@ export function RankingsView({
   /** The store being visited (shared with the home screen), to flag what it doesn't sell. */
   store: string;
   onStoreChange: (v: string) => void;
-  onClose: () => void;
+  onClose?: () => void;
+  /** Replaces the back-button header (the Top sellers portal opens straight onto this screen). */
+  head?: ReactNode;
+  /** Extra content under the list (the portal's sign-out and version line). */
+  children?: ReactNode;
 }) {
   const { data, error } = useRankings(libraryBase);
   const ranging = useRanging(libraryBase, data?.weekEnding);
@@ -143,14 +149,14 @@ export function RankingsView({
   const range = to && from ? `${date(from, { day: 'numeric', month: 'short' })} – ${date(to, { day: 'numeric', month: 'short' })}` : '';
 
   return (
-    <div className="cp-screen rk-screen" role="dialog" aria-label={mode === 'top' ? t('Top sellers') : t('Top NPD')}>
-      <header className="cp-head">
+    <div className={`cp-screen rk-screen ${head ? 'rk-home' : ''}`} role={head ? undefined : 'dialog'} aria-label={mode === 'top' ? t('Top sellers') : t('Top NPD')}>
+      {head ?? <header className="cp-head">
         <button className="btn ghost icon-only" onClick={onClose} aria-label={t('Back')}>
           <ArrowLeft size={20} className="flip-rtl" />
         </button>
         <h2 className="tool-title">{mode === 'top' ? t('Top sellers') : t('Top NPD')}</h2>
         <LanguageButton />
-      </header>
+      </header>}
       <div className="cp-body rk-body">
         <div className="rk-seg" role="tablist">
           <button role="tab" aria-selected={mode === 'top'} className={mode === 'top' ? 'on' : ''} onClick={() => setMode('top')}>
@@ -343,6 +349,7 @@ export function RankingsView({
               : t("Ranked by sales per store per week since launch, so a newer line isn't beaten just for being newer. Sample data.")}
           </p>
         )}
+        {children}
       </div>
       {list.items.length > 0 && (
         <div className="rk-listbar">

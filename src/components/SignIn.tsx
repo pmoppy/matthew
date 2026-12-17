@@ -4,6 +4,7 @@ import { signedInAs, signIn } from '../lib/auth';
 import { track } from '../lib/usage';
 import { t } from '../lib/i18n';
 import { LanguageButton } from './LanguagePicker';
+import { APP_ICON, APP_NAME } from '../lib/app';
 
 /** Shows the sign-in screen until the tester has signed in on this device (remembered after that). */
 export function SignInGate({ children }: { children: React.ReactNode }) {
@@ -38,8 +39,8 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
         <LanguageButton />
       </div>
       <form className="signin-card card" onSubmit={submit}>
-        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={56} height={56} />
-        <h1>ShelfScan</h1>
+        <img src={APP_ICON} alt="" width={56} height={56} />
+        <h1>{APP_NAME}</h1>
         <p className="muted">{t('Sign in to try the app.')}</p>
         <label>
           <span>{t('Username')}</span>

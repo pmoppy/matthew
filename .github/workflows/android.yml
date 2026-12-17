@@ -1,8 +1,9 @@
 name: Android APK
 
-# Builds the Android app on every push and publishes it as a GitHub Release.
-# Stable download link for phones:
+# Builds both Android apps on every push and publishes them in one GitHub Release.
+# Stable download links for phones:
 #   https://github.com/<owner>/<repo>/releases/latest/download/shelfscan.apk
+#   https://github.com/<owner>/<repo>/releases/latest/download/top-sellers-portal.apk
 
 on:
   push:
@@ -45,21 +46,37 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Build APK
+      - name: Build ShelfScan APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleShelfscanRelease --no-daemon --stacktrace
         env:
           SHELFSCAN_BUILD: ${{ github.run_number }}
 
-      - name: Collect APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk shelfscan.apk
+      - name: Build Top sellers portal web app into the native project
+        run: npx vite build --mode capacitor && npx cap copy android
+        env:
+          VITE_APP: portal
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+
+      - name: Build Top sellers portal APK
+        working-directory: android
+        run: ./gradlew assemblePortalRelease --no-daemon --stacktrace
+        env:
+          SHELFSCAN_BUILD: ${{ github.run_number }}
+
+      - name: Collect APKs
+        run: |
+          cp android/app/build/outputs/apk/shelfscan/release/app-shelfscan-release.apk shelfscan.apk
+          cp android/app/build/outputs/apk/portal/release/app-portal-release.apk top-sellers-portal.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: shelfscan-apk-build-${{ github.run_number }}
-          path: shelfscan.apk
+          path: |
+            shelfscan.apk
+            top-sellers-portal.apk
 
       - name: Publish GitHub Release
         env:
@@ -67,6 +84,8 @@ jobs:
         run: |
           gh release create "build-${{ github.run_number }}" shelfscan.apk \
             --target "${{ github.sha }}" \
-            --title "ShelfScan build ${{ github.run_number }}" \
+            --title "ShelfScan + Top sellers portal build ${{ github.run_number }}" \
             --notes "Android test build ${{ github.run_number }} from \`${{ github.ref_name }}\` (${GITHUB_SHA::7}). Install over the previous version – your data is kept." \
             --latest
+          # Added second so older ShelfScan builds (which take the first .apk) still update to ShelfScan.
+          gh release upload "build-${{ github.run_number }}" top-sellers-portal.apk

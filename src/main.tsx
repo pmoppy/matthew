@@ -1,7 +1,6 @@
-import { StrictMode, useEffect, useState } from 'react';
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import App from './App';
 import { SignInGate } from './components/SignIn';
 import { initLang, onLangChange } from './lib/i18n';
 import '@fontsource-variable/source-sans-3';
@@ -10,6 +9,9 @@ import './styles.css';
 
 // The installed web app updates itself via its service worker; the APK checks GitHub Releases instead.
 if (!__NATIVE__) registerSW({ immediate: true });
+
+// One codebase, two apps: VITE_APP=portal builds the Top sellers portal (no shelf recognition bundled).
+const AppMain = lazy(() => (import.meta.env.VITE_APP === 'portal' ? import('./PortalApp') : import('./App')));
 
 /** Re-renders everything when the language changes (text comes from t(), read at render time). */
 function Root() {
@@ -22,7 +24,9 @@ function Root() {
   }, []);
   return (
     <SignInGate>
-      <App />
+      <Suspense fallback={null}>
+        <AppMain />
+      </Suspense>
     </SignInGate>
   );
 }

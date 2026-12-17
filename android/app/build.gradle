@@ -29,6 +29,19 @@ android {
             keyPassword "shelfscan-test"
         }
     }
+    // Two apps from one project: ShelfScan, and the Top sellers portal (its own id, name and icon,
+    // so both install side by side). The web assets are built separately for each (see android.yml).
+    flavorDimensions = ["app"]
+    productFlavors {
+        shelfscan {
+            dimension "app"
+            applicationId "com.shelfscan.app"
+        }
+        portal {
+            dimension "app"
+            applicationId "com.shelfscan.portal"
+        }
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.test

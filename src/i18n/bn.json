@@ -397,5 +397,7 @@
   "Not stocked only": "শুধু যা স্টকে নেই",
   "Add {n} not stocked to shopping list": "স্টকে না থাকা {n}টি শপিং লিস্টে যোগ করুন",
   "Stocked": "স্টকে আছে",
-  "Not stocked": "স্টকে নেই"
+  "Not stocked": "স্টকে নেই",
+  "Add offers to your basket, then send the order to your wholesaler.": "অফারগুলো আপনার ঝুড়িতে যোগ করুন, তারপর অর্ডারটি আপনার পাইকারকে পাঠান।",
+  "Sign out on this device?": "এই ডিভাইসে সাইন আউট করবেন?"
 }

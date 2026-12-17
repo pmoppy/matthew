@@ -19,32 +19,56 @@ export default defineConfig(({ mode }) => {
   const native = mode === 'capacitor';
   // Web version on GitHub Pages lives under /<repo>/ (set by the Pages workflow).
   const base = native ? '/' : process.env.VITE_BASE || '/';
+  // VITE_APP=portal builds the second app, the Top sellers portal (see src/lib/app.ts).
+  const portal = process.env.VITE_APP === 'portal';
   return {
   base,
   plugins: [
     react(),
+    portal && {
+      name: 'portal-html',
+      transformIndexHtml: (html: string) =>
+        html
+          .replace(/ShelfScan/g, 'Top sellers portal')
+          .replace('icon.svg', 'portal-icon.svg')
+          .replace('apple-touch-icon.png', 'portal-apple-touch-icon.png')
+          .replace(/Photograph a shelf, identify every product and get top-seller recommendations\./, 'Top sellers and new lines for your store, with wholesale offers.'),
+    },
     VitePWA({
       disable: native,
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: portal ? ['portal-icon.svg', 'portal-apple-touch-icon.png'] : ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'ShelfScan – shelf & top-seller checker',
-        short_name: 'ShelfScan',
-        description: 'Photograph a shelf, identify every product and get top-seller recommendations.',
-        theme_color: '#26374f',
+        id: base,
+        name: portal ? 'Top sellers portal' : 'ShelfScan – shelf & top-seller checker',
+        short_name: portal ? 'Top sellers' : 'ShelfScan',
+        description: portal
+          ? 'Top sellers and new lines for your store, with wholesale offers.'
+          : 'Photograph a shelf, identify every product and get top-seller recommendations.',
+        theme_color: portal ? '#185752' : '#26374f',
         background_color: '#f3efe7',
         display: 'standalone',
         orientation: 'portrait',
         start_url: base,
         scope: base,
-        icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
+        icons: portal
+          ? [
+              { src: 'portal-192.png', sizes: '192x192', type: 'image/png' },
+              { src: 'portal-512.png', sizes: '512x512', type: 'image/png' },
+              { src: 'portal-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            ]
+          : [
+              { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+              { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+              { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // The portal web build shares ShelfScan's sample data (one level up), so leave its copy out.
+        globIgnores: portal ? ['**/starter/**', '**/node_modules/**'] : ['**/node_modules/**'],
+        // The portal lives at <base>portal/ with its own service worker: don't answer its pages with ShelfScan.
+        navigateFallbackDenylist: portal ? [] : [/\/portal\//],
         // The ONNX Runtime WASM binaries are large; cache them at runtime instead of precaching.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [

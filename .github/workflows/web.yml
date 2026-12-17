@@ -2,6 +2,8 @@ name: Web app
 
 # Publishes the web version of ShelfScan to GitHub Pages on every push:
 #   https://<owner>.github.io/<repo>/
+# and the Top sellers portal next to it:
+#   https://<owner>.github.io/<repo>/portal/
 # Works in any browser (iPhone, Android, laptop) and can be added to the home screen.
 
 on:
@@ -34,6 +36,15 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+      - name: Build Top sellers portal into /portal/
+        # Shares ShelfScan's sample data (one level up), so its own copy is dropped.
+        run: |
+          npx vite build --outDir dist/portal
+          rm -rf dist/portal/starter
+        env:
+          VITE_APP: portal
+          VITE_BASE: /${{ github.event.repository.name }}/portal/
+          VITE_CATALOG_URL: /${{ github.event.repository.name }}/starter
       - uses: actions/configure-pages@v5
         with:
           enablement: true

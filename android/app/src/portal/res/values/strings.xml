@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Top sellers portal</string>
+    <string name="title_activity_main">Top sellers portal</string>
+    <string name="package_name">com.shelfscan.portal</string>
+    <string name="custom_url_scheme">com.shelfscan.portal</string>
+</resources>
