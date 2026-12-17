@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
 import { CouponsView } from './components/CouponsView';
 import { LanguageButton } from './components/LanguagePicker';
-import { RankingsView } from './components/RankingsView';
+import { RankingsView, useRankings } from './components/RankingsView';
 import { ShoppingListCard } from './components/ShoppingListCard';
 import { ToolPage } from './components/ToolPage';
 import { APP_ICON, APP_NAME } from './lib/app';
@@ -25,6 +25,7 @@ export default function PortalApp() {
   const offers = useCoupons(libraryBase);
   const coupons = offers.coupons;
   const list = useShoppingList();
+  const rankings = useRankings(libraryBase);
   const [store, setStoreState] = useState(loadStore);
   const setStore = (v: string) => {
     setStoreState(v);
@@ -126,7 +127,7 @@ export default function PortalApp() {
       </RankingsView>
       {page === 'list' && (
         <ToolPage title={t('Shopping list')} onClose={() => setPage('home')}>
-          <ShoppingListCard list={list} page />
+          <ShoppingListCard list={list} page rankings={rankings.data} />
         </ToolPage>
       )}
       {page === 'offers' && (

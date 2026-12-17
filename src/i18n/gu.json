@@ -399,5 +399,11 @@
   "Stocked": "સ્ટૉકમાં",
   "Not stocked": "સ્ટૉકમાં નથી",
   "Add offers to your basket, then send the order to your wholesaler.": "ઑફર તમારી ટોપલીમાં ઉમેરો, પછી ઑર્ડર તમારા હોલસેલરને મોકલો.",
-  "Sign out on this device?": "આ ડિવાઇસ પર સાઇન આઉટ કરવું છે?"
+  "Sign out on this device?": "આ ડિવાઇસ પર સાઇન આઉટ કરવું છે?",
+  "Barcodes": "બારકોડ",
+  "Turn your screen brightness up, then scan each barcode. Tap one to tick it off.": "સ્ક્રીનની બ્રાઇટનેસ વધારો, પછી દરેક બારકોડ સ્કેન કરો. પૂરું થાય ત્યારે તેના પર ટૅપ કરો.",
+  "No barcode for this product": "આ પ્રોડક્ટનો બારકોડ નથી",
+  "Done": "થઈ ગયું",
+  "{n} to scan": "{n} સ્કેન કરવાના",
+  "Show all barcodes": "બધા બારકોડ બતાવો"
 }

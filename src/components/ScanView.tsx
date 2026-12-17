@@ -735,7 +735,7 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
           )}
           {tool === 'list' && (
             <ToolPage title={t('Shopping list')} onClose={closeTool}>
-              <ShoppingListCard list={list} page />
+              <ShoppingListCard list={list} page rankings={rankings.data} />
             </ToolPage>
           )}
           {tool === 'history' && (

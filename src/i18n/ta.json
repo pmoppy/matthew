@@ -399,5 +399,11 @@
   "Stocked": "இருப்பில் உள்ளது",
   "Not stocked": "இருப்பில் இல்லை",
   "Add offers to your basket, then send the order to your wholesaler.": "சலுகைகளை உங்கள் கூடையில் சேர்த்து, பிறகு ஆர்டரை உங்கள் மொத்த விற்பனையாளருக்கு அனுப்புங்கள்.",
-  "Sign out on this device?": "இந்தச் சாதனத்தில் வெளியேறவா?"
+  "Sign out on this device?": "இந்தச் சாதனத்தில் வெளியேறவா?",
+  "Barcodes": "பார்கோடுகள்",
+  "Turn your screen brightness up, then scan each barcode. Tap one to tick it off.": "திரையின் ஒளிர்வை அதிகரித்து, ஒவ்வொரு பார்கோடையும் ஸ்கேன் செய்யுங்கள். முடிந்ததும் அதைத் தட்டுங்கள்.",
+  "No barcode for this product": "இந்தப் பொருளுக்குப் பார்கோடு இல்லை",
+  "Done": "முடிந்தது",
+  "{n} to scan": "{n} ஸ்கேன் செய்ய வேண்டும்",
+  "Show all barcodes": "எல்லா பார்கோடுகளையும் காட்டு"
 }

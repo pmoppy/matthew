@@ -14,6 +14,8 @@ export interface ShoppingItem {
   productId?: string;
   caseSize?: string;
   caseCost?: number;
+  /** EAN-13, so the list can show barcodes for a wholesaler's scanner. */
+  barcode?: string;
   addedAt: number;
   done: boolean;
 }

@@ -1,13 +1,20 @@
-import { Check, ListChecks, Share2, Trash2, X } from 'lucide-react';
+import { Barcode, Check, ListChecks, Share2, Trash2, X } from 'lucide-react';
 import { t, gbp, packText } from '../lib/i18n';
 import { useState } from 'react';
 import { CardHead, useOpen } from './CardHead';
-import { shareList, type ShoppingList } from '../lib/shopping';
+import { shareList, type ShoppingItem, type ShoppingList } from '../lib/shopping';
+import type { Rankings } from '../lib/rankings';
+import { BarcodeSheet } from './BarcodeSheet';
 
 /** The rep's list of missing top sellers to order or pull from the stockroom. Shown on the home screen. */
 /** page = shown on its own screen (opened from the home-screen box): always open, no header. */
-export function ShoppingListCard({ list, page = false }: { list: ShoppingList; page?: boolean }) {
+/** rankings = where barcodes come from for items added before they were stored, or from a scan. */
+export function ShoppingListCard({ list, page = false, rankings }: { list: ShoppingList; page?: boolean; rankings?: Rankings | null }) {
   const [toast, setToast] = useState<string | null>(null);
+  const [barcodes, setBarcodes] = useState(false);
+  const barcodeOf = (i: ShoppingItem) =>
+    i.barcode || rankings?.rows.find((r) => r.product.toLowerCase() === i.name.trim().toLowerCase())?.barcode;
+  const withCode = list.items.filter((i) => barcodeOf(i)).length;
   const [expandedState, toggle] = useOpen('shopping');
   const expanded = page || expandedState;
   const open = list.items.filter((i) => !i.done).length;
@@ -61,6 +68,11 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
       )}
       {expanded && (
         <>
+          {page && withCode > 0 && (
+            <button className="btn primary full shop-barcodes" onClick={() => setBarcodes(true)}>
+              <Barcode size={18} /> {t('Show all barcodes')}
+            </button>
+          )}
           <ul className="shop-list">
             {list.items.map((i) => (
               <li key={i.id} className={i.done ? 'done' : ''}>
@@ -102,6 +114,7 @@ export function ShoppingListCard({ list, page = false }: { list: ShoppingList; p
         </>
       )}
       {toast && <p className="muted small">{toast}</p>}
+      {barcodes && <BarcodeSheet list={list} barcodeOf={barcodeOf} onClose={() => setBarcodes(false)} />}
     </section>
   );
 }

@@ -4328,3 +4328,93 @@ h3,
   display: block;
   margin: 26px auto 0;
 }
+
+/* Shopping list → all barcodes, for the wholesaler's scanner ----------------- */
+.shop-barcodes {
+  margin: 10px 0 4px;
+}
+.bc-count {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.bc-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 2px 12px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.bc-tip svg {
+  flex: none;
+  margin-top: 2px;
+}
+.bc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Always black on white (dark mode too): scanners need the contrast. */
+.bc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px 10px;
+  border: 1px solid #d9d4c8;
+  border-radius: 16px;
+  background: #fff;
+  color: #1c2330;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.bc-name {
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+.bc-detail {
+  color: #5d6470;
+  font-size: 0.85rem;
+}
+.bc-ean {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin-top: 8px;
+}
+.bc-none {
+  margin: 14px 0 8px;
+  color: #5d6470;
+}
+.bc-list li.done .bc-card {
+  opacity: 0.45;
+}
+.bc-list li.done .bc-ean {
+  filter: grayscale(1);
+}
+.bc-done {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #3b7a55;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.bc-screen {
+  z-index: 50;
+}

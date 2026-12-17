@@ -399,5 +399,11 @@
   "Stocked": "W ofercie",
   "Not stocked": "Brak w ofercie",
   "Add offers to your basket, then send the order to your wholesaler.": "Dodaj oferty do koszyka, a potem wyślij zamówienie do hurtowni.",
-  "Sign out on this device?": "Wylogować się na tym urządzeniu?"
+  "Sign out on this device?": "Wylogować się na tym urządzeniu?",
+  "Barcodes": "Kody kreskowe",
+  "Turn your screen brightness up, then scan each barcode. Tap one to tick it off.": "Zwiększ jasność ekranu i zeskanuj każdy kod. Dotknij kodu, aby go odhaczyć.",
+  "No barcode for this product": "Brak kodu kreskowego dla tego produktu",
+  "Done": "Gotowe",
+  "{n} to scan": "{n} do zeskanowania",
+  "Show all barcodes": "Pokaż wszystkie kody kreskowe"
 }
