@@ -4298,19 +4298,14 @@ h3,
   grid-template-columns: repeat(2, 1fr);
 }
 
-/* Top sellers portal: the rankings screen is home, so its header carries the brand. */
+/* Top sellers portal: the rankings screen is home, so its header carries the brand.
+   It keeps the overlay layout (fixed screen, list scrolling inside), like ShelfScan's rankings:
+   scrolling the whole page made Android's WebView drop some of the flip cards and slide the
+   header under the status bar. */
 .rk-home {
-  position: static;
-  min-height: 100dvh;
   animation: none;
 }
-.rk-home .cp-body {
-  overflow: visible;
-}
 .portal-head {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   justify-content: space-between;
   padding: 10px 14px;
 }
@@ -4332,12 +4327,4 @@ h3,
 .rk-home .signout {
   display: block;
   margin: 26px auto 0;
-}
-.rk-home .rk-listbar {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-}
-.rk-home .rk-body {
-  flex: 1;
 }
