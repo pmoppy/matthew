@@ -388,5 +388,14 @@
   "ID {id}": "ID {id}",
   "Case {amount}": "কেস {amount}",
   "Show barcode": "বারকোড দেখান",
-  "Tap to turn back": "ফিরিয়ে দিতে ট্যাপ করুন"
+  "Tap to turn back": "ফিরিয়ে দিতে ট্যাপ করুন",
+  "No sales data for this store yet.": "এই দোকানের বিক্রির ডেটা এখনও নেই।",
+  "Pick your store to see which of these it sells.": "আপনার দোকান বেছে নিন, দেখুন এর মধ্যে কোনগুলো বিক্রি হয়।",
+  "Sells {n} of {total}": "{total}টির মধ্যে {n}টি বিক্রি হয়",
+  "{n} not stocked": "{n}টি স্টকে নেই",
+  "Stocks them all": "সবই স্টকে আছে",
+  "Not stocked only": "শুধু যা স্টকে নেই",
+  "Add {n} not stocked to shopping list": "স্টকে না থাকা {n}টি শপিং লিস্টে যোগ করুন",
+  "Stocked": "স্টকে আছে",
+  "Not stocked": "স্টকে নেই"
 }

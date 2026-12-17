@@ -4234,3 +4234,58 @@ h3,
     animation: none;
   }
 }
+
+/* Rankings: is it sold in this store? */
+.rk-store {
+  margin-top: 12px;
+}
+.rk-store .store-picker {
+  width: 100%;
+}
+.rk-store p {
+  margin: 6px 2px 0;
+}
+.rk-stock-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.rk-stock-sum span {
+  display: flex;
+  flex-direction: column;
+}
+.rk-stock-sum small {
+  color: var(--muted);
+}
+.rk-stock-sum .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.rk-tag.stocked,
+.rk-tag.notstocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rk-tag.stocked {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.rk-tag.notstocked {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.rk-card.gap .rk-front {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--border));
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--red) 70%, transparent);
+}
+[dir='rtl'] .rk-card.gap .rk-front {
+  box-shadow: inset -4px 0 0 color-mix(in srgb, var(--red) 70%, transparent);
+}

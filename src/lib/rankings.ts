@@ -140,3 +140,35 @@ export function topNpd(d: Rankings, category: string, sort: NpdSort, n = TOP_N):
     .slice(0, n)
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }
+
+/** Products each store currently sells (sold in the last 4 weeks), by store name. */
+export type Ranging = Map<string, Set<string>>;
+
+/** Sold within this many days counts as currently selling. */
+export const SELLING_DAYS = 28;
+
+export async function loadRanging(libraryBase: string, weekEnding: string): Promise<Ranging> {
+  const base = new URL(`${libraryBase.replace(/\/+$/, '')}/insights/`, location.href).toString();
+  const res = await fetch(`${base}store-ranging.csv`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Store ranging not found (${res.status})`);
+  return parseRanging(await res.text(), weekEnding);
+}
+
+export function parseRanging(text: string, weekEnding: string): Ranging {
+  const [head, ...body] = parseCsv(text);
+  const h = head.map((x) => x.trim().toLowerCase());
+  const [si, pi, li] = ['store', 'product', 'last_sold'].map((k) => h.indexOf(k));
+  const cutoff = weekEnding ? Date.parse(`${weekEnding}T12:00:00`) - SELLING_DAYS * 864e5 : -Infinity;
+  const out: Ranging = new Map();
+  for (const r of body) {
+    const store = (r[si] ?? '').trim();
+    const product = (r[pi] ?? '').trim();
+    if (!store || !product) continue;
+    const last = li >= 0 && r[li] ? Date.parse(`${r[li].trim()}T12:00:00`) : NaN;
+    if (!Number.isNaN(last) && last < cutoff) continue;
+    const key = store.toLowerCase();
+    if (!out.has(key)) out.set(key, new Set());
+    out.get(key)!.add(product.toLowerCase());
+  }
+  return out;
+}

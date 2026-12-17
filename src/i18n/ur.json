@@ -388,5 +388,14 @@
   "ID {id}": "ID {id}",
   "Case {amount}": "کیس {amount}",
   "Show barcode": "بارکوڈ دکھائیں",
-  "Tap to turn back": "واپس پلٹنے کے لیے ٹیپ کریں"
+  "Tap to turn back": "واپس پلٹنے کے لیے ٹیپ کریں",
+  "No sales data for this store yet.": "اس اسٹور کا فروخت کا ڈیٹا ابھی نہیں۔",
+  "Pick your store to see which of these it sells.": "اپنا اسٹور منتخب کریں اور دیکھیں کہ ان میں سے کون سی چیزیں بکتی ہیں۔",
+  "Sells {n} of {total}": "{total} میں سے {n} بکتی ہیں",
+  "{n} not stocked": "{n} اسٹاک میں نہیں",
+  "Stocks them all": "سب اسٹاک میں ہیں",
+  "Not stocked only": "صرف جو اسٹاک میں نہیں",
+  "Add {n} not stocked to shopping list": "اسٹاک میں نہ ہونے والی {n} شاپنگ لسٹ میں شامل کریں",
+  "Stocked": "اسٹاک میں",
+  "Not stocked": "اسٹاک میں نہیں"
 }

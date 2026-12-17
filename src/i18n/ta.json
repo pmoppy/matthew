@@ -388,5 +388,14 @@
   "ID {id}": "ID {id}",
   "Case {amount}": "கேஸ் {amount}",
   "Show barcode": "பார்கோடைக் காட்டு",
-  "Tap to turn back": "திருப்ப தட்டவும்"
+  "Tap to turn back": "திருப்ப தட்டவும்",
+  "No sales data for this store yet.": "இந்தக் கடைக்கான விற்பனைத் தரவு இன்னும் இல்லை.",
+  "Pick your store to see which of these it sells.": "உங்கள் கடையைத் தேர்ந்தெடுத்து இவற்றில் எவை விற்கப்படுகின்றன எனப் பாருங்கள்.",
+  "Sells {n} of {total}": "{total}-இல் {n} விற்கப்படுகின்றன",
+  "{n} not stocked": "{n} இருப்பில் இல்லை",
+  "Stocks them all": "அனைத்தும் இருப்பில் உள்ளன",
+  "Not stocked only": "இருப்பில் இல்லாதவை மட்டும்",
+  "Add {n} not stocked to shopping list": "இருப்பில் இல்லாத {n}-ஐ வாங்கும் பட்டியலில் சேர்",
+  "Stocked": "இருப்பில் உள்ளது",
+  "Not stocked": "இருப்பில் இல்லை"
 }

@@ -758,6 +758,8 @@ export function ScanView({ settings, catalog, setCatalog, sales, library, list, 
               onOpenOffer={(id) => onOpenOffer?.(id)}
               list={list}
               onOpenList={() => setTool('list')}
+              store={store}
+              onStoreChange={setStore}
               onClose={closeTool}
             />
           )}

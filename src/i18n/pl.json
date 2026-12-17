@@ -388,5 +388,14 @@
   "ID {id}": "ID {id}",
   "Case {amount}": "Karton {amount}",
   "Show barcode": "Pokaż kod kreskowy",
-  "Tap to turn back": "Dotknij, aby odwrócić"
+  "Tap to turn back": "Dotknij, aby odwrócić",
+  "No sales data for this store yet.": "Brak danych sprzedaży dla tego sklepu.",
+  "Pick your store to see which of these it sells.": "Wybierz sklep, aby zobaczyć, które z nich sprzedaje.",
+  "Sells {n} of {total}": "Sprzedaje {n} z {total}",
+  "{n} not stocked": "Brak w ofercie: {n}",
+  "Stocks them all": "Ma wszystkie",
+  "Not stocked only": "Tylko brakujące",
+  "Add {n} not stocked to shopping list": "Dodaj brakujące ({n}) do listy zakupów",
+  "Stocked": "W ofercie",
+  "Not stocked": "Brak w ofercie"
 }

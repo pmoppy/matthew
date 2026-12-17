@@ -1,15 +1,37 @@
-import { ArrowLeft, Check, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, CircleSlash, CircleCheck, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
 import { date, gbp, num, offerText, packText, t, tn } from '../lib/i18n';
-import { loadRankings, NPD_WEEKS, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
+import { loadRanging, loadRankings, NPD_WEEKS, type Ranging, topNpd, topSellers, type NpdSort, type Period, type Ranked, type Rankings } from '../lib/rankings';
 import type { ShoppingList } from '../lib/shopping';
 import { eanModules } from '../lib/ean';
+import { StorePicker } from './StorePicker';
 import { LanguageButton } from './LanguagePicker';
 
 export type RankMode = 'top' | 'npd';
 
 let cache: { base: string; data: Rankings } | null = null;
+
+let rangingCache: { base: string; data: Ranging } | null = null;
+
+/** Which products each store sells; loaded once, after the rankings (it needs their week). */
+function useRanging(libraryBase: string, weekEnding: string | undefined) {
+  const [data, setData] = useState<Ranging | null>(rangingCache?.base === libraryBase ? rangingCache.data : null);
+  useEffect(() => {
+    if (weekEnding === undefined || rangingCache?.base === libraryBase) return;
+    let live = true;
+    loadRanging(libraryBase, weekEnding)
+      .then((d) => {
+        rangingCache = { base: libraryBase, data: d };
+        if (live) setData(d);
+      })
+      .catch(() => live && setData(new Map()));
+    return () => {
+      live = false;
+    };
+  }, [libraryBase, weekEnding]);
+  return data;
+}
 
 /** Loads the rankings once per app session (they change weekly). */
 export function useRankings(libraryBase: string) {
@@ -73,6 +95,8 @@ export function RankingsView({
   onOpenOffer,
   list,
   onOpenList,
+  store,
+  onStoreChange,
   onClose,
 }: {
   libraryBase: string;
@@ -82,9 +106,16 @@ export function RankingsView({
   /** The shared shopping list: products can be added from the rankings, then shared from the list. */
   list: ShoppingList;
   onOpenList: () => void;
+  /** The store being visited (shared with the home screen), to flag what it doesn't sell. */
+  store: string;
+  onStoreChange: (v: string) => void;
   onClose: () => void;
 }) {
   const { data, error } = useRankings(libraryBase);
+  const ranging = useRanging(libraryBase, data?.weekEnding);
+  /** Products this store sells, or null when there's no store or no sales data for it. */
+  const selling = (store && ranging?.get(store.trim().toLowerCase())) || null;
+  const [gapsOnly, setGapsOnly] = useState(false);
   const [mode, setMode] = useState<RankMode>(initial);
   const [cat, setCat] = useState('');
   const [period, setPeriod] = useState<Period>('ytd');
@@ -102,6 +133,9 @@ export function RankingsView({
     if (!data) return [];
     return mode === 'top' ? topSellers(data, cat, period, sort) : topNpd(data, cat, sort);
   }, [data, mode, cat, period, sort]);
+  const sells = (r: Ranked) => !!selling?.has(r.product.toLowerCase());
+  const gaps = selling ? rows.filter((r) => !sells(r)) : [];
+  const shown = selling && gapsOnly ? gaps : rows;
 
   const to = data?.weekEnding ? new Date(`${data.weekEnding}T12:00:00`) : null;
   const from =
@@ -125,6 +159,12 @@ export function RankingsView({
           <button role="tab" aria-selected={mode === 'npd'} className={mode === 'npd' ? 'on' : ''} onClick={() => setMode('npd')}>
             <Sparkles size={16} /> {t('Top NPD')}
           </button>
+        </div>
+
+        <div className="rk-store">
+          <StorePicker value={store} onChange={onStoreChange} compact />
+          {store && ranging && !selling && <p className="muted small">{t('No sales data for this store yet.')}</p>}
+          {!store && <p className="muted small">{t('Pick your store to see which of these it sells.')}</p>}
         </div>
 
         <div className="rk-filters">
@@ -168,25 +208,41 @@ export function RankingsView({
         {error && <div className="notice error">{t("Couldn't load the rankings. Check your connection and try again.")}</div>}
         {data && !rows.length && <p className="muted rk-wait">{mode === 'npd' ? t('No new lines here right now.') : t('No sales here yet.')}</p>}
 
-        {rows.length > 0 && (
+        {rows.length > 0 && selling && (
+          <div className="rk-stock-sum">
+            <span>
+              <b>{t('Sells {n} of {total}', { n: rows.length - gaps.length, total: rows.length })}</b>
+              <small>{gaps.length ? tn(gaps.length, '{n} not stocked', '{n} not stocked') : t('Stocks them all')}</small>
+            </span>
+            {gaps.length > 0 && (
+              <button className={`chip ${gapsOnly ? 'on' : ''}`} onClick={() => setGapsOnly((v) => !v)} aria-pressed={gapsOnly}>
+                <CircleSlash size={14} /> {t('Not stocked only')}
+              </button>
+            )}
+          </div>
+        )}
+
+        {rows.length > 0 && (selling ? gaps.length > 0 : true) && (
           <button
             className="btn ghost rk-addall"
-            disabled={rows.slice(0, 10).every((r) => list.has(r.product))}
-            onClick={() => list.add(rows.slice(0, 10).map(item))}
+            disabled={(selling ? gaps : rows.slice(0, 10)).every((r) => list.has(r.product))}
+            onClick={() => list.add((selling ? gaps : rows.slice(0, 10)).map(item))}
           >
             <ListPlus size={17} />
-            {rows.slice(0, 10).every((r) => list.has(r.product))
+            {(selling ? gaps : rows.slice(0, 10)).every((r) => list.has(r.product))
               ? t('All on your shopping list')
-              : t('Add top {n} to shopping list', { n: Math.min(10, rows.length) })}
+              : selling
+                ? t('Add {n} not stocked to shopping list', { n: gaps.length })
+                : t('Add top {n} to shopping list', { n: Math.min(10, rows.length) })}
           </button>
         )}
 
-        {rows.length > 0 && (
+        {shown.length > 0 && (
           <ol className="rk-list">
-            {rows.map((r) => {
+            {shown.map((r) => {
               const offer = offerForProduct(r.product, offers);
               return (
-                <li key={r.product} className={`rk-card ${flipped === r.product ? 'flipped' : ''}`}>
+                <li key={r.product} className={`rk-card ${flipped === r.product ? 'flipped' : ''} ${selling && !sells(r) ? 'gap' : ''}`}>
                   <div className="rk-flip">
                   <div className="rk-item rk-front" aria-hidden={flipped === r.product}>
                     {r.barcode && (
@@ -216,6 +272,16 @@ export function RankingsView({
                       </span>
                     )}
                     <span className="rk-tags">
+                      {selling &&
+                        (sells(r) ? (
+                          <span className="rk-tag stocked">
+                            <CircleCheck size={12} /> {t('Stocked')}
+                          </span>
+                        ) : (
+                          <span className="rk-tag notstocked">
+                            <CircleSlash size={12} /> {t('Not stocked')}
+                          </span>
+                        ))}
                       {r.isNpd && <span className="rk-tag npd">{t('NPD')}</span>}
                       {mode === 'npd' && r.weeks && <span className="rk-tag meta">{tn(r.weeks, 'Launched {n} week ago', 'Launched {n} weeks ago')}</span>}
                       {offer && (

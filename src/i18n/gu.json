@@ -388,5 +388,14 @@
   "ID {id}": "ID {id}",
   "Case {amount}": "કેસ {amount}",
   "Show barcode": "બારકોડ બતાવો",
-  "Tap to turn back": "પાછું ફેરવવા ટૅપ કરો"
+  "Tap to turn back": "પાછું ફેરવવા ટૅપ કરો",
+  "No sales data for this store yet.": "આ સ્ટોરનો વેચાણ ડેટા હજી નથી.",
+  "Pick your store to see which of these it sells.": "તમારો સ્ટોર પસંદ કરો અને જુઓ કે આમાંથી કયા વેચાય છે.",
+  "Sells {n} of {total}": "{total} માંથી {n} વેચાય છે",
+  "{n} not stocked": "{n} સ્ટૉકમાં નથી",
+  "Stocks them all": "બધું સ્ટૉકમાં છે",
+  "Not stocked only": "ફક્ત જે સ્ટૉકમાં નથી",
+  "Add {n} not stocked to shopping list": "સ્ટૉકમાં ન હોય તેવા {n} શોપિંગ લિસ્ટમાં ઉમેરો",
+  "Stocked": "સ્ટૉકમાં",
+  "Not stocked": "સ્ટૉકમાં નથી"
 }
