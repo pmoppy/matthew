@@ -27,12 +27,34 @@ export default defineConfig(({ mode }) => {
     react(),
     portal && {
       name: 'portal-html',
-      transformIndexHtml: (html: string) =>
-        html
+      transformIndexHtml: (html: string) => {
+        // Absolute address for link previews (WhatsApp, iMessage, LinkedIn...). Set VITE_SITE_URL once the
+        // site has its own domain; on Cloudflare Pages it falls back to the deployment's own address.
+        const site = (process.env.VITE_SITE_URL || process.env.CF_PAGES_URL || '').replace(/\/+$/, '');
+        const abs = (path: string) => (site ? `${site}${base}${path}` : `${base}${path}`);
+        const description = 'Top sellers and new lines for your store, what you are missing, and this week\'s wholesale offers.';
+        const meta = [
+          `<link rel="icon" href="${base}portal-192.png" type="image/png" sizes="192x192" />`,
+          `<meta property="og:type" content="website" />`,
+          `<meta property="og:title" content="Top sellers portal" />`,
+          `<meta property="og:description" content="${description}" />`,
+          `<meta property="og:image" content="${abs('portal-og.jpg')}" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+          site ? `<meta property="og:url" content="${site}${base}" />` : '',
+          `<meta name="twitter:card" content="summary_large_image" />`,
+          // A test site behind a sign-in: keep it out of search results for now.
+          `<meta name="robots" content="noindex" />`,
+        ]
+          .filter(Boolean)
+          .join('\n    ');
+        return html
           .replace(/ShelfScan/g, 'Top sellers portal')
           .replace('icon.svg', 'portal-icon.svg')
           .replace('apple-touch-icon.png', 'portal-apple-touch-icon.png')
-          .replace(/Photograph a shelf, identify every product and get top-seller recommendations\./, 'Top sellers and new lines for your store, with wholesale offers.'),
+          .replace(/Photograph a shelf, identify every product and get top-seller recommendations\./, description)
+          .replace('</head>', `  ${meta}\n  </head>`);
+      },
     },
     VitePWA({
       disable: native,

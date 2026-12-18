@@ -1,10 +1,10 @@
-import { Loader2, LockKeyhole } from 'lucide-react';
+import { Barcode, CircleSlash, Loader2, LockKeyhole, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { signedInAs, signIn } from '../lib/auth';
 import { track } from '../lib/usage';
 import { t } from '../lib/i18n';
 import { LanguageButton } from './LanguagePicker';
-import { APP_ICON, APP_NAME } from '../lib/app';
+import { APP_ICON, APP_NAME, PORTAL } from '../lib/app';
 
 /** Shows the sign-in screen until the tester has signed in on this device (remembered after that). */
 export function SignInGate({ children }: { children: React.ReactNode }) {
@@ -34,10 +34,29 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="signin">
+    <div className={`signin ${PORTAL ? 'with-intro' : ''}`}>
       <div className="signin-lang">
         <LanguageButton />
       </div>
+      {PORTAL && (
+        // Wide screens only: what the portal is, beside the sign-in form.
+        <aside className="signin-intro">
+          <img src={APP_ICON} alt="" width={84} height={84} />
+          <h2>{APP_NAME}</h2>
+          <p>{t('Top sellers and new lines for your store, all in one place.')}</p>
+          <ul>
+            <li>
+              <Trophy size={20} /> {t('See what sells best in stores like yours')}
+            </li>
+            <li>
+              <CircleSlash size={20} /> {t('Spot the lines your store is missing')}
+            </li>
+            <li>
+              <Barcode size={20} /> {t('Wholesale offers, and a shopping list with barcodes')}
+            </li>
+          </ul>
+        </aside>
+      )}
       <form className="signin-card card" onSubmit={submit}>
         <img src={APP_ICON} alt="" width={56} height={56} />
         <h1>{APP_NAME}</h1>

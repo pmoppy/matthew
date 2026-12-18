@@ -44,6 +44,33 @@ It then opens full-screen from its own icon like a normal app. The first launch 
 
 **Admin mode:** open `https://<your-app>/?admin=1` once on your own phone or computer to show the **Catalogue** and **Settings** screens (`?admin=0` or the "Admin · exit" button hides them). This is a convenience switch, not security. To restrict it properly, put the site behind Cloudflare Access.
 
+## Top sellers portal (second app)
+
+The same code also builds **Top sellers portal**: just Top sellers / Top NPD, store stock flags,
+wholesale offers (no claims) and the shopping list with barcodes. Same sign-ins, no shelf scanning.
+It is chosen at build time with `VITE_APP=portal` (see `src/lib/app.ts`).
+
+| Where | How it's built |
+|---|---|
+| Android APK | `android.yml` builds both apps (Gradle flavours `shelfscan` and `portal`, ids `com.shelfscan.app` / `com.shelfscan.portal`) into one release: `releases/latest/download/top-sellers-portal.apk` |
+| GitHub Pages | `web.yml` publishes it under `/<repo>/portal/`, sharing ShelfScan's sample data |
+| Website (Cloudflare Pages) | `npm run build:portal`, output folder `dist` (portal at the site root) |
+
+### Hosting the portal website on Cloudflare Pages
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Import an existing Git repository** → pick this repo.
+2. Production branch: the branch the app is developed on. Framework preset: **None**.
+   Build command: `npm run build:portal`. Build output directory: `dist`.
+3. Optional environment variable `VITE_SITE_URL` (e.g. `https://portal.example.co.uk`): the address used in
+   link previews (WhatsApp, iMessage...). Without it, the deployment's own pages.dev address is used.
+
+`build:portal` leaves out the shelf-recognition files the portal never loads and writes `dist/_headers`
+(security headers, long caching for hashed files). The page is marked `noindex` (a test site behind a
+sign-in): remove that line in `vite.config.ts` when it should appear in search results.
+
+Note: the sign-in is checked in the browser and the sample data files are public. Before real sales
+data goes in, put the data behind a server that checks the sign-in.
+
 ## How recognition works (and why it isn't OCR)
 
 ```
