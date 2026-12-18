@@ -245,6 +245,8 @@ export function RankingsView({
                         </span>
                       </button>
                     )}
+                  {/* New line: a tab on the card's top-left corner, leaving the tag row for stock and offers. */}
+                  {r.isNpd && <span className="rk-npd-tab">{t('NPD')}</span>}
                   <span className={`rk-rank ${r.rank <= 3 ? `m${r.rank}` : ''}`}>{r.rank}</span>
                   <span className="rk-img">{r.imageUrl ? <img src={r.imageUrl} alt="" loading="lazy" /> : <Package size={22} />}</span>
                   <span className="rk-main">
@@ -273,7 +275,6 @@ export function RankingsView({
                             <CircleSlash size={12} /> {t('Not stocked')}
                           </span>
                         ))}
-                      {r.isNpd && <span className="rk-tag npd">{t('NPD')}</span>}
                       {mode === 'npd' && r.weeks && <span className="rk-tag meta">{tn(r.weeks, 'Launched {n} week ago', 'Launched {n} weeks ago')}</span>}
                       {offer && (
                         <button className="rk-tag offer" onClick={() => onOpenOffer(offer.id)} title={t('Open offer')}>
