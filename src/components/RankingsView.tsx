@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleSlash, CircleCheck, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, CircleSlash, ChevronDown, ChevronRight, ListPlus, Loader2, Package, Plus, Share2, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { offerForProduct, type Coupon } from '../lib/coupons';
 import { date, gbp, num, offerText, packText, t, tn } from '../lib/i18n';
@@ -232,10 +232,11 @@ export function RankingsView({
           <ol className="rk-list">
             {shown.map((r) => {
               const offer = offerForProduct(r.product, offers);
+              const gap = !!selling && !sells(r);
               return (
-                <li key={r.product} className={`rk-card ${flipped === r.product ? 'flipped' : ''} ${selling && !sells(r) ? 'gap' : ''}`}>
+                <li key={r.product} className={`rk-card ${flipped === r.product ? 'flipped' : ''} ${gap ? 'gap' : ''}`}>
                   <div className="rk-flip">
-                  <div className="rk-item rk-front" aria-hidden={flipped === r.product}>
+                  <div className={`rk-item rk-front ${(r.isNpd && mode === 'top') || gap ? 'tabbed' : ''}`} aria-hidden={flipped === r.product}>
                     {r.barcode && (
                       // Dog-eared corner: the card's back (the barcode) peeking out, to be turned over.
                       <button className="rk-peel" onClick={() => setFlipped(r.product)} aria-label={t('Show barcode')} title={t('Show barcode')}>
@@ -245,8 +246,18 @@ export function RankingsView({
                         </span>
                       </button>
                     )}
-                  {/* New line: a tab on the card's top-left corner, leaving the tag row for stock and offers. */}
-                  {r.isNpd && <span className="rk-npd-tab">{t('NPD')}</span>}
+                  {/* Flags as tabs on the card's top edge (the barcode corner is top-right), leaving the tag row
+                      for the offer. Only gaps are flagged: stocked is the normal case. NPD is implied on the NPD list. */}
+                  {((r.isNpd && mode === 'top') || gap) && (
+                    <span className="rk-tabs">
+                      {r.isNpd && mode === 'top' && <span className="rk-tab npd">{t('NPD')}</span>}
+                      {gap && (
+                        <span className="rk-tab gap">
+                          <CircleSlash size={11} strokeWidth={2.6} /> {t('Not stocked')}
+                        </span>
+                      )}
+                    </span>
+                  )}
                   <span className={`rk-rank ${r.rank <= 3 ? `m${r.rank}` : ''}`}>{r.rank}</span>
                   <span className="rk-img">{r.imageUrl ? <img src={r.imageUrl} alt="" loading="lazy" /> : <Package size={22} />}</span>
                   <span className="rk-main">
@@ -265,16 +276,6 @@ export function RankingsView({
                       </span>
                     )}
                     <span className="rk-tags">
-                      {selling &&
-                        (sells(r) ? (
-                          <span className="rk-tag stocked">
-                            <CircleCheck size={12} /> {t('Stocked')}
-                          </span>
-                        ) : (
-                          <span className="rk-tag notstocked">
-                            <CircleSlash size={12} /> {t('Not stocked')}
-                          </span>
-                        ))}
                       {mode === 'npd' && r.weeks && <span className="rk-tag meta">{tn(r.weeks, 'Launched {n} week ago', 'Launched {n} weeks ago')}</span>}
                       {offer && (
                         <button className="rk-tag offer" onClick={() => onOpenOffer(offer.id)} title={t('Open offer')}>

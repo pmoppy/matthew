@@ -4269,20 +4269,6 @@ h3,
   gap: 5px;
   white-space: nowrap;
 }
-.rk-tag.stocked,
-.rk-tag.notstocked {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.rk-tag.stocked {
-  background: var(--green-soft);
-  color: var(--green);
-}
-.rk-tag.notstocked {
-  background: var(--red-soft);
-  color: var(--red);
-}
 .rk-card.gap .rk-front {
   border-color: color-mix(in srgb, var(--red) 45%, var(--border));
   box-shadow: inset 4px 0 0 color-mix(in srgb, var(--red) 70%, transparent);
@@ -4597,18 +4583,38 @@ h3,
   }
 }
 
-/* NPD: a tab hanging from the card's top edge, top-left (mirrors the barcode corner top-right). */
-.rk-npd-tab {
+/* Flags as tabs hanging from the card's top edge, top-left (the barcode corner is top-right):
+   NPD (purple) and, when a store is picked, Not stocked (red). */
+.rk-tabs {
   position: absolute;
   top: -1px;
   inset-inline-start: 14px;
+  inset-inline-end: 52px;
+  display: flex;
+  gap: 5px;
+  z-index: 1;
+  pointer-events: none;
+}
+.rk-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 9px 3px;
   border-radius: 0 0 8px 8px;
-  background: var(--purple);
-  color: #fff;
-  font-size: 0.64rem;
+  color: var(--surface);
+  font-size: 0.66rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   line-height: 1.3;
-  z-index: 1;
+  white-space: nowrap;
+}
+.rk-tab.npd {
+  background: var(--purple);
+}
+.rk-tab.gap {
+  background: var(--red);
+}
+/* Room under the tabs so they never touch the product name. */
+.rk-front.tabbed {
+  padding-top: 24px;
 }
