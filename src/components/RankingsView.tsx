@@ -140,6 +140,7 @@ export function RankingsView({
         <LanguageButton />
       </header>}
       <div className="cp-body rk-body">
+        <div className="rk-controls">
         <div className="rk-seg" role="tablist">
           <button role="tab" aria-selected={mode === 'top'} className={mode === 'top' ? 'on' : ''} onClick={() => setMode('top')}>
             <Trophy size={16} /> {t('Top sellers')}
@@ -188,14 +189,6 @@ export function RankingsView({
           ))}
         </div>
 
-        {!data && !error && (
-          <p className="muted rk-wait">
-            <Loader2 size={16} className="spin" /> {t('Loading…')}
-          </p>
-        )}
-        {error && <div className="notice error">{t("Couldn't load the rankings. Check your connection and try again.")}</div>}
-        {data && !rows.length && <p className="muted rk-wait">{mode === 'npd' ? t('No new lines here right now.') : t('No sales here yet.')}</p>}
-
         {rows.length > 0 && selling && (
           <div className="rk-stock-sum">
             <span>
@@ -224,6 +217,16 @@ export function RankingsView({
                 : t('Add top {n} to shopping list', { n: Math.min(10, rows.length) })}
           </button>
         )}
+
+        </div>
+        <div className="rk-results">
+        {!data && !error && (
+          <p className="muted rk-wait">
+            <Loader2 size={16} className="spin" /> {t('Loading…')}
+          </p>
+        )}
+        {error && <div className="notice error">{t("Couldn't load the rankings. Check your connection and try again.")}</div>}
+        {data && !rows.length && <p className="muted rk-wait">{mode === 'npd' ? t('No new lines here right now.') : t('No sales here yet.')}</p>}
 
         {shown.length > 0 && (
           <ol className="rk-list">
@@ -332,6 +335,7 @@ export function RankingsView({
           </p>
         )}
         {children}
+        </div>
       </div>
       {list.items.length > 0 && (
         <div className="rk-listbar">

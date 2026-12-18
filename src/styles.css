@@ -4120,7 +4120,7 @@ h3,
   height: 100%;
   max-height: 96px;
   flex: none;
-  aspect-ratio: 113 / 66;
+  aspect-ratio: 115 / 66;
 }
 .rk-back-info {
   display: flex;
@@ -4387,7 +4387,7 @@ h3,
 }
 .bc-ean {
   display: block;
-  width: min(100%, 340px);
+  width: min(100%, 345px);
   height: auto;
   margin-top: 8px;
 }
@@ -4417,4 +4417,104 @@ h3,
 }
 .bc-screen {
   z-index: 50;
+}
+
+/* Rankings layout across screen sizes ------------------------------------------ */
+/* The "+" sits bottom-right, clear of the dog-eared barcode corner top-right. */
+.rk-front {
+  min-height: 92px;
+}
+.rk-front .rk-add,
+.rk-front .rk-val {
+  align-self: end;
+}
+/* Very small phones (320–360px): tighter columns so names don't wrap a word per line. */
+@media (max-width: 370px) {
+  .rk-item.rk-front {
+    grid-template-columns: 16px 40px minmax(0, 1fr) 30px;
+    grid-template-areas:
+      'rank img main main'
+      'rank img val add';
+    gap: 4px 6px;
+    padding-inline: 6px 8px;
+  }
+  .rk-front .rk-rank {
+    grid-area: rank;
+  }
+  .rk-front .rk-img {
+    grid-area: img;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .rk-front .rk-main {
+    grid-area: main;
+    padding-inline-end: 30px;
+  }
+  .rk-front .rk-val {
+    grid-area: val;
+  }
+  .rk-front .rk-add {
+    grid-area: add;
+    width: 30px;
+    height: 30px;
+  }
+  .rk-main b {
+    font-size: 0.88rem;
+  }
+}
+/* Laptops and desktops: controls in a sidebar, products in two columns. */
+@media (min-width: 960px) {
+  .rk-screen .rk-body {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding-top: 22px;
+  }
+  .rk-controls {
+    position: sticky;
+    top: 0;
+  }
+  .rk-controls .rk-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .rk-results .rk-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 0;
+  }
+  .rk-results .rk-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .rk-results .rk-flip,
+  .rk-results .rk-front {
+    flex: 1;
+  }
+  .rk-results .rk-flip {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Line the header and shopping-list bar up with the content. */
+  .portal-head,
+  .rk-listbar {
+    padding-inline: max(16px, calc((100% - 1180px) / 2 + 16px));
+  }
+}
+@media (min-width: 960px) {
+  /* Exactly 4 screen pixels per bar on a laptop, so a scanner aimed at the screen gets clean edges. */
+  .bc-ean {
+    width: 460px;
+  }
+  .bc-list {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .bc-tip {
+    justify-content: center;
+  }
 }

@@ -2,6 +2,7 @@ import { ArrowLeft, Check, Sun } from 'lucide-react';
 import { gbp, packText, t, tn } from '../lib/i18n';
 import type { ShoppingItem, ShoppingList } from '../lib/shopping';
 import { EanBars } from './EanBars';
+import { useWakeLock } from '../lib/wakeLock';
 
 /**
  * Every shopping-list barcode on one screen, large and black on white, so a wholesaler's
@@ -16,6 +17,7 @@ export function BarcodeSheet({
   barcodeOf: (i: ShoppingItem) => string | undefined;
   onClose: () => void;
 }) {
+  useWakeLock();
   // Still to get first, then the ticked ones.
   const items = [...list.items.filter((i) => !i.done), ...list.items.filter((i) => i.done)];
   const left = list.items.filter((i) => !i.done && barcodeOf(i)).length;
